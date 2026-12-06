@@ -46,7 +46,7 @@ Root files for judges: `README.md` (reproduce the core flow, prize tracks), `JUD
 | `MindRegistry` | [`0x9624b519b7feFa60e64e70918E8AeB7B7d2238aB`](https://sepolia.basescan.org/address/0x9624b519b7feFa60e64e70918E8AeB7B7d2238aB) | [`0x27BE0f674f69D1C056F149eCee2bb9D0e4E131a4`](https://sepolia.basescan.org/address/0x27BE0f674f69D1C056F149eCee2bb9D0e4E131a4) |
 | `Credits` | [`0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc`](https://sepolia.basescan.org/address/0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc) | [`0xEDa0B8A55CFA65f14E7B706e24020593DDD59E69`](https://sepolia.basescan.org/address/0xEDa0B8A55CFA65f14E7B706e24020593DDD59E69) |
 
-Admin and treasury: the dev deployer `0x56A2950ddE6B1040d1DCC4b4C4Fc314Bd56eFB0E`. Biller (`BILLER_ROLE`, key in `apps/be/.env` as `BILLER_PRIVATE_KEY`): `0x5254B868Bc9fF31D4139fB26E1870234161A88C3`. Accepted top-up token: USDC only. Base mainnet: not deployed. Nothing on the Bloxchain / ENS / Uniswap flow has run end to end on Base Sepolia yet. Details in `sc/README.md`.
+Admin and treasury: the dev deployer `0x56A2950ddE6B1040d1DCC4b4C4Fc314Bd56eFB0E`. Biller (`BILLER_ROLE`, key in `apps/be/.env` as `BILLER_PRIVATE_KEY`): `0x5254B868Bc9fF31D4139fB26E1870234161A88C3`. Accepted top-up token: USDC only. Base mainnet: not deployed. The Bloxchain / ENS / Uniswap flow and pay-as-you-go charges have run end to end on Base Sepolia (and ENS on Ethereum Sepolia) on 6 Dec 2026, through the web app and the backend API: `docs/proofs.md` (every tx) and `docs/e2e-report.md` (browser run). Details in `sc/README.md`.
 
 ## Stack decisions
 

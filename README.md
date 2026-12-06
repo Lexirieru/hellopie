@@ -85,10 +85,12 @@ What has run on chain (all in [docs/proofs.md](docs/proofs.md)):
 - **Bloxchain, through the product API** (6 Dec): SIWE login, create a Mind, mint from the plan, both setup batches signed by the owner and broadcast by the relayer in one step each, fund, and a payment through the internal wallet route.
 - **Bloxchain, through the proof script** (`apps/be/scripts/bloxchain-demo.ts`, 6 Dec): allowed payment, Uniswap swap, rejected WETH call, Credits top-up through the Mind role, review approved, review canceled.
 - **Uniswap x402 quote**: an unpaid request answered 402, and the paid request answered 200 with the quote and a facilitator settlement.
-- **ENS**: two Mind names with their own resolvers on ENSv2 Sepolia, an EAC edit by the Mind key, resolution through the Universal Resolver. Created with `apps/be/scripts/ens-demo.ts`. The app's own route (`POST /v1/minds/{id}/identity/ens`) uses the same code but has not been proven live yet.
+- **ENS**: two Mind names with their own resolvers on ENSv2 Sepolia, an EAC edit by the Mind key, resolution through the Universal Resolver. Created with `apps/be/scripts/ens-demo.ts`. The app's own route (`POST /v1/minds/{id}/identity/ens`) created `pennye2e.e2etest1206.hellopie.eth` in the browser run below.
 - **ERC-8004**: agent id 11074.
 
-Not done yet: an end-to-end run of the whole flow in the app (another worker is running it now; see `docs/e2e-report.md` when it lands). Base mainnet: nothing deployed.
+- **The whole flow in the web app** (6 Dec, [docs/e2e-report.md](docs/e2e-report.md)): wallet sign-in, a Credits top-up and five batched `Credits.charge` settlements, governed account setup, payments approved and canceled, a Uniswap swap, ERC-8004 agent #11075 and an ENS name. Not shown in the UI: the on-chain rejection (proven by the script run above). Composio stopped at Google sign-in.
+
+Base mainnet: nothing deployed.
 
 ## Try it
 

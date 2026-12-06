@@ -529,7 +529,7 @@ Same paths and bodies as the engine (§2), under `/v1/minds/{mindId}/workflows�
 
 Solidity, Foundry, OpenZeppelin 5.7 upgradeable (UUPS proxies), in `sc/` (see `sc/README.md`). The FE reads the addresses from `GET /v1/chain`.
 
-**Not deployed on the current setup**: both are to be redeployed on Base Sepolia, then Base mainnet.
+**Deployed and verified on Base Sepolia** (6 Dec 2026, `sc/deployments/84532.json`): `MindRegistry` proxy [`0x9624b519b7feFa60e64e70918E8AeB7B7d2238aB`](https://sepolia.basescan.org/address/0x9624b519b7feFa60e64e70918E8AeB7B7d2238aB), `Credits` proxy [`0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc`](https://sepolia.basescan.org/address/0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc). Top-ups and batched `Credits.charge` settlements have run on it (`docs/proofs.md` §5). Base mainnet: not deployed.
 
 | Contract | What the app calls |
 |---|---|
