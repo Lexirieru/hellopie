@@ -162,4 +162,4 @@ Use of AI tools: the team used AI coding agents (including Claude Code) througho
 
 ## License
 
-HelloPie Source-Available License (see `LICENSE`). The source is public for review.
+MIT (see `LICENSE`).
