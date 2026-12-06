@@ -1,0 +1,22 @@
+[Unit]
+Description=HelloPie backend API
+After=network-online.target postgresql.service hellopie-engine.service
+Wants=network-online.target hellopie-engine.service
+Requires=postgresql.service
+
+[Service]
+User=hellopie
+WorkingDirectory=/opt/hellopie/app/apps/be
+EnvironmentFile=/etc/hellopie/be.env
+ExecStart=/usr/local/bin/node --import tsx src/server.ts
+Restart=on-failure
+RestartSec=5
+MemoryMax=512M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/hellopie
+
+[Install]
+WantedBy=multi-user.target

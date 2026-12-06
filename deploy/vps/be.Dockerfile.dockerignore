@@ -1,0 +1,15 @@
+# Only what the backend image needs. Paths are relative to the build context (the repo root).
+*
+!chains/
+!sc/deployments/
+!REVISION
+!apps/be/
+apps/be/node_modules
+apps/be/test
+apps/be/load
+apps/be/spikes
+apps/be/scripts/out
+**/.env
+**/.env.*
+!**/.env.example
+**/.DS_Store

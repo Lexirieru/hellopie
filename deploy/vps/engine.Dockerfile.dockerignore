@@ -1,0 +1,13 @@
+# Only what the engine image needs. Paths are relative to the build context (the repo root).
+*
+!chains/
+!engine/
+engine/node_modules
+engine/test
+engine/load
+engine/spikes
+engine/scripts
+**/.env
+**/.env.*
+!**/.env.example
+**/.DS_Store

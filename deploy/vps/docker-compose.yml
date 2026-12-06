@@ -1,0 +1,122 @@
+# HelloPie API on a shared VPS: Postgres + pgvector, the engine and the backend, in Docker.
+# Run from /home/ubuntu/hellopie/src/deploy/vps with `docker compose -p hellopie ...` (deploy.sh does it).
+# Env files live outside the source tree, in /home/ubuntu/hellopie/ (mode 600); nothing is baked into an image.
+#
+# Loopback: the backend's /internal/* routes answer only when the caller's address is 127.0.0.0/8 or ::1
+# (isLoopback in apps/be/src/http.ts). The engine calls them, so the engine and the backend share one network
+# namespace, owned by `hellopie-net` (a pod, as in Kubernetes): inside it, engine -> backend is 127.0.0.1:4000 and
+# backend -> engine is 127.0.0.1:4100. `hellopie-net` only sleeps, so a crash or restart of the engine or the backend
+# never takes the other one's network away. Requests from the host (nginx, curl on 127.0.0.1:4400) reach the backend
+# through Docker's port mapping and arrive from the bridge gateway (172.x), never from 127.0.0.1, so they get 404 on
+# /internal/*. deploy.sh checks that after every start.
+
+name: hellopie
+
+x-logging: &logging
+  # Docker's default json-file driver never rotates; the disk is small.
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  hellopie-postgres:
+    image: pgvector/pgvector:pg17
+    container_name: hellopie-postgres
+    restart: unless-stopped
+    mem_limit: 256m
+    memswap_limit: 512m
+    cpus: 1.0
+    command:
+      - postgres
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - effective_cache_size=96MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - max_connections=30
+    env_file: /home/ubuntu/hellopie/.env.db
+    volumes:
+      - hellopie-pgdata:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/00-vector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks: [hellopie]
+    logging: *logging
+
+  # Owns the network namespace the engine and the backend share, and the only published port.
+  hellopie-net:
+    image: node:24.22.1-slim
+    container_name: hellopie-net
+    restart: unless-stopped
+    init: true
+    command: ["sleep", "infinity"]
+    mem_limit: 16m
+    ports:
+      - "127.0.0.1:4400:4000"
+    networks: [hellopie]
+    logging: *logging
+
+  hellopie-be:
+    build:
+      context: ../..
+      dockerfile: deploy/vps/be.Dockerfile
+    image: hellopie-be:latest
+    container_name: hellopie-be
+    restart: unless-stopped
+    network_mode: "service:hellopie-net"
+    depends_on:
+      hellopie-net:
+        condition: service_started
+      hellopie-postgres:
+        condition: service_healthy
+    env_file: /home/ubuntu/hellopie/.env.be
+    environment:
+      # Fixed by this layout; .env.be must not change them.
+      PORT: "4000"
+      ENGINE_URL: http://127.0.0.1:4100
+      NODE_OPTIONS: --max-old-space-size=192
+    mem_limit: 300m
+    memswap_limit: 600m
+    cpus: 1.0
+    logging: *logging
+
+  hellopie-engine:
+    build:
+      context: ../..
+      dockerfile: deploy/vps/engine.Dockerfile
+    image: hellopie-engine:latest
+    container_name: hellopie-engine
+    restart: unless-stopped
+    network_mode: "service:hellopie-net"
+    depends_on:
+      hellopie-net:
+        condition: service_started
+      hellopie-postgres:
+        condition: service_healthy
+    env_file: /home/ubuntu/hellopie/.env.engine
+    environment:
+      PORT: "4100"
+      BACKEND_URL: http://127.0.0.1:4000
+      NODE_OPTIONS: --max-old-space-size=352
+    # Measured 6 Dec in a local run of this image, idle after start: ~275 MiB in use (anon ~272 MiB), peak RSS
+    # ~393 MiB while tsx loads Mastra. 400m left no room for a chat run, so 512m.
+    mem_limit: 512m
+    memswap_limit: 1g
+    cpus: 1.0
+    logging: *logging
+
+networks:
+  hellopie:
+    name: hellopie
+
+volumes:
+  hellopie-pgdata:
+    name: hellopie-pgdata
