@@ -43,7 +43,7 @@ Write in the PR what ran and what you could not run, with the reason.
 
 ## Things that are easy to break
 
-- **Domains.** `hellopie.xyz` and its `app.`, `api.` and `agents.` names belong to the BNB hackathon entry (another repo) until its results are out. This build must not deploy there or point at them.
+- **Domains.** `hellopie.xyz` and its `app.`, `api.` and `agents.` names are reserved for a separate deployment. This build must not deploy there or point at them.
 - **The banned name** (the word "hello" joined to "near") must not appear anywhere, including file names, images and video.
 - **Mainnet**: every transaction the product sends carries the ERC-8021 tag. Untagged ones can never be credited.
 - **Migrations only add** (new tables, new columns with defaults). The deploy refuses `drop`, `delete`, `truncate` and `alter … type`.

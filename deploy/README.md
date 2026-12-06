@@ -1,6 +1,6 @@
 # deploy
 
-> **This build (Base):** everything below describes the box and the `hellopie.xyz` names of the BNB entry (another repo), kept as the reference procedure. This build gets its own server and names (James and Axel); never deploy it to that box or point it at those names. What differs on a plain VPS is in "Plain VPS (this build)" below; the Docker setup prepared for Axel's own VPS is in "Docker on a shared VPS" and the Vercel steps in `vercel.md`.
+> **This build (Base):** everything below describes the box and the `hellopie.xyz` names of a separate deployment, kept as the reference procedure. This build gets its own server and names (James and Axel); never deploy it to that box or point it at those names. What differs on a plain VPS is in "Plain VPS (this build)" below; the Docker setup prepared for Axel's own VPS is in "Docker on a shared VPS" and the Vercel steps in `vercel.md`.
 
 Hosted demo (#22): the engine, the backend, the web app and the landing page run natively (no Docker) in one Debian 13 LXC on a Proxmox node, with Postgres 17 + pgvector in the same container. Public HTTPS comes from a Cloudflare Tunnel that runs elsewhere and points at the container's LAN address; nothing in the container listens publicly.
 
@@ -212,7 +212,7 @@ DEPLOY_HOST=root@<proxmox-node> DEPLOY_CT=<vmid> DEPLOY_FE_API_URL=https://<api>
 
 With `DEPLOY_API_ONLY=1` nothing is built, the two URLs are not needed, only `engine/`, `apps/be/`, `deploy/`, `chains/` and `sc/deployments/` are shipped, and the web app and landing units are stopped and disabled if they were on. The other checks and the rollback are the same; if a rollback restores a release that has the web app and landing, it starts them again but does not enable them at boot.
 
-For another SSH port use `DEPLOY_HOST=ssh://root@<server>:<port>`. `DEPLOY_APP_URL` becomes the landing page's `NEXT_PUBLIC_APP_URL` (its default is the BNB entry's app). Any `hellopie.xyz` name in either URL is refused.
+For another SSH port use `DEPLOY_HOST=ssh://root@<server>:<port>`. `DEPLOY_APP_URL` becomes the landing page's `NEXT_PUBLIC_APP_URL` (its default is a separate deployment's app). Any `hellopie.xyz` name in either URL is refused.
 
 Without `DEPLOY_CT` every command runs over SSH on `DEPLOY_HOST` itself; with it, through `pct exec` in that LXC.
 

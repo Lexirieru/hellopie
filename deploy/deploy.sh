@@ -18,7 +18,7 @@
 #   - the services are not healthy after the swap                       -> rolls back to release-old, exit 4
 # DEPLOY_CHECK_ONLY=1 runs the checks and exits (0 if a deploy would go ahead).
 # Overrides, only with Axel's approval for that deploy: DEPLOY_ALLOW_HAND_EDITS=1, DEPLOY_ALLOW_DESTRUCTIVE=1.
-# FE build: DEPLOY_FE_API_URL (required: this build's API public origin; hellopie.xyz names belong to the BNB entry) becomes NEXT_PUBLIC_API_URL; bun and node are taken from
+# FE build: DEPLOY_FE_API_URL (required: this build's API public origin; hellopie.xyz names are reserved for a separate deployment) becomes NEXT_PUBLIC_API_URL; bun and node are taken from
 # PATH, then /opt/node/bin and ~/.bun/bin. Landing build: DEPLOY_APP_URL (required: the web app's public origin) becomes
 # NEXT_PUBLIC_APP_URL; DEPLOY_LANDING_VIDEO_URL (optional) becomes
 # NEXT_PUBLIC_DEMO_VIDEO_URL; without it the demo section shows its placeholder (the video is not in git).
@@ -48,10 +48,10 @@ if [ "${DEPLOY_API_ONLY:-}" = 1 ]; then
 else
   : "${DEPLOY_FE_API_URL:?set DEPLOY_FE_API_URL, the public origin of the API this deploy serves}"
   FE_API_URL=$DEPLOY_FE_API_URL
-  # The landing page's links to the web app; without it they would point at the BNB entry's app.
+  # The landing page's links to the web app; without it they would point at a separate deployment's app.
   : "${DEPLOY_APP_URL:?set DEPLOY_APP_URL, the public origin of the web app this deploy serves}"
   for url in "$FE_API_URL" "$DEPLOY_APP_URL"; do
-    case "$url" in *hellopie.xyz*) stop "$url belongs to the BNB entry; use a name of this build's deploy";; esac
+    case "$url" in *hellopie.xyz*) stop "$url is reserved for a separate deployment; use a name of this build's deploy";; esac
   done
 fi
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
