@@ -7,8 +7,8 @@ const API_URL = (process.env.HELLOPIE_API_URL || "http://localhost:4000").replac
 // The first public name, sent on to the web app's public URL below. Only these exact hosts redirect, so the
 // app's own URL (and preview deployments) never match.
 const OTHER_HOSTS = ["hellopie.jameshub.fun"]
-// The public web app: today's Vercel production URL; a custom domain later is an env change (HELLOPIE_APP_URL).
-const APP_URL = (process.env.HELLOPIE_APP_URL || "https://hellopie-fe.vercel.app").replace(/\/+$/, "")
+// The public web app (Vercel project hellopie-fe on app.hellopie.xyz); HELLOPIE_APP_URL overrides it.
+const APP_URL = (process.env.HELLOPIE_APP_URL || "https://app.hellopie.xyz").replace(/\/+$/, "")
 const APP_HOST = new URL(APP_URL).host
 
 /** @type {import('next').NextConfig} */
