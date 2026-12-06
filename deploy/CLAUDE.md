@@ -23,8 +23,9 @@ commands and env per app: `vercel.md`.
   `/internal/*`. Keep that layout; `deploy.sh` checks it after every start (exit 6).
 - The API is published on `127.0.0.1:4400` only. Public HTTPS: nginx + Let's Encrypt on a stable name, or a named
   Cloudflare Tunnel; never a quick tunnel (no SSE, name changes).
-  Today (6 Dec) nginx serves it over plain HTTP at `http://api-hellopie.43-159-63-76.sslip.io` (no certificate yet);
-  the Vercel web app reaches it only through its `/api/v1` rewrite. HTTPS and a custom domain come later.
+  Since 6 Dec nginx serves it at `https://api.hellopie.xyz` (Let's Encrypt; the old `http://api-hellopie.43-159-63-76.sslip.io`
+  still answers over HTTP); the Vercel web app reaches it through its `/api/v1` rewrite. Public web names:
+  `hellopie.xyz` / `www.` (landing), `app.`, `docs.`, `status.`, `trust.` (Vercel; the `*.vercel.app` URLs still work).
 - Changing a Dockerfile, the compose file, a port, an env name or a check: update this file, `README.md` and, for the
   web apps, `vercel.md` in the same change.
 
@@ -45,4 +46,4 @@ commands and env per app: `vercel.md`.
 
 ## Status
 
-This build's server runs the engine, backend and Postgres since 4 Dec (`DEPLOY_API_ONLY=1`; Ubuntu 24.04 VPS behind NAT, see `README.md`, "Plain VPS (this build)", including what was checked there). The API is `https://api-hellopie.jameshub.fun`, through a named Cloudflare Tunnel on the same server (not a quick tunnel: no SSE). The web app and landing go on Vercel; `FE_ORIGIN` waits for the web app's URL. This build gets **its own server and domain names**; the box and the `hellopie.xyz` names in `README.md` are reserved for a separate deployment. `deploy.sh` therefore has no default API origin: `DEPLOY_FE_API_URL` and `DEPLOY_APP_URL` (the landing page's link to the web app) are required unless `DEPLOY_API_ONLY=1`, and every `hellopie.xyz` name is refused; `autodeploy.sh` needs `AUTODEPLOY_HEALTH_URL`. `deploy.sh` and `autodeploy.sh` run over SSH on `DEPLOY_HOST` itself, or through `pct exec` when `DEPLOY_CT` is set. `autodeploy.env.example` names no host on purpose. A VPS needs its own firewall, and any proxy on the same server must keep both layers of `cloudflared.example.yml` (no API path with "internal", and never a loopback origin): `README.md`, "Plain VPS (this build)".
+From 4 Dec a plain VPS ran the engine, backend and Postgres (`DEPLOY_API_ONLY=1`; Ubuntu 24.04 behind NAT, see `README.md`, "Plain VPS (this build)", including what was checked there), with the API at `https://api-hellopie.jameshub.fun` through a named Cloudflare Tunnel (not a quick tunnel: no SSE). Since 6 Dec the API runs on Axel's VPS in Docker instead (`vps/`, above), and the web apps on Vercel under the `hellopie.xyz` names. The Proxmox box procedure in `README.md` is the earlier setup, kept as reference. `deploy.sh` has no default API origin: `DEPLOY_FE_API_URL` and `DEPLOY_APP_URL` (the landing page's link to the web app) are required unless `DEPLOY_API_ONLY=1`; `autodeploy.sh` needs `AUTODEPLOY_HEALTH_URL`. `deploy.sh` and `autodeploy.sh` run over SSH on `DEPLOY_HOST` itself, or through `pct exec` when `DEPLOY_CT` is set. `autodeploy.env.example` names no host on purpose. A VPS needs its own firewall, and any proxy on the same server must keep both layers of `cloudflared.example.yml` (no API path with "internal", and never a loopback origin): `README.md`, "Plain VPS (this build)".

@@ -1,6 +1,6 @@
 # deploy
 
-> **This build (Base):** everything below describes the box and the `hellopie.xyz` names of a separate deployment, kept as the reference procedure. This build gets its own server and names (James and Axel); never deploy it to that box or point it at those names. What differs on a plain VPS is in "Plain VPS (this build)" below; the Docker setup prepared for Axel's own VPS is in "Docker on a shared VPS" and the Vercel steps in `vercel.md`.
+> **This build (Base):** public on `hellopie.xyz` since 6 Dec 2026: the landing (`hellopie.xyz`, `www.`), the web app (`app.`), docs, status and Trust Center (`docs.`, `status.`, `trust.`) on Vercel, and the API (`api.hellopie.xyz`) on Axel's VPS in Docker with nginx and Let's Encrypt ("Docker on a shared VPS" below, `vercel.md`). The Proxmox box and Cloudflare Tunnel procedure that follows is the earlier setup, kept as reference; those `hellopie.xyz` names no longer point at that box. What differs on a plain VPS is in "Plain VPS (this build)" below; the Docker setup prepared for Axel's own VPS is in "Docker on a shared VPS" and the Vercel steps in `vercel.md`.
 
 Hosted demo (#22): the engine, the backend, the web app and the landing page run natively (no Docker) in one Debian 13 LXC on a Proxmox node, with Postgres 17 + pgvector in the same container. Public HTTPS comes from a Cloudflare Tunnel that runs elsewhere and points at the container's LAN address; nothing in the container listens publicly.
 
@@ -75,15 +75,17 @@ Not tested yet: everything through the web app (sign-in, the Top up button and i
 
 | What | URL |
 |---|---|
-| Web app (`apps/fe`, Vercel project `hellopie-fe`) | https://hellopie-fe.vercel.app |
-| Landing (`apps/landing`, `hellopie-landing`) | https://hellopie-landing.vercel.app |
-| Status page (`apps/status`, `hellopie-status`) | https://hellopie-status.vercel.app |
-| Trust Center (`apps/trust`, `hellopie-trust`) | https://hellopie-trust.vercel.app |
-| API (VPS, nginx site `hellopie-api` -> `127.0.0.1:4400`) | http://api-hellopie.43-159-63-76.sslip.io (plain HTTP for now) |
+| What | URL (since 6 Dec, `hellopie.xyz`) | Fallback |
+|---|---|---|
+| Web app (`apps/fe`, Vercel project `hellopie-fe`) | https://app.hellopie.xyz | https://hellopie-fe.vercel.app |
+| Landing (`apps/landing`, `hellopie-landing`) | https://hellopie.xyz, https://www.hellopie.xyz | https://hellopie-landing.vercel.app |
+| Docs (`apps/docs` static export, `hellopie-docs`) | https://docs.hellopie.xyz | https://hellopie-docs.vercel.app |
+| Status page (`apps/status`, `hellopie-status`) | https://status.hellopie.xyz | https://hellopie-status.vercel.app |
+| Trust Center (`apps/trust`, `hellopie-trust`) | https://trust.hellopie.xyz | https://hellopie-trust.vercel.app |
+| API (VPS, nginx site `hellopie-api` -> `127.0.0.1:4400`) | https://api.hellopie.xyz (Let's Encrypt) | http://api-hellopie.43-159-63-76.sslip.io (plain HTTP) |
 
-The API has **no HTTPS yet** (no certificate issued; that and a custom domain come later). The web app calls it only
-through its Vercel rewrite (`HELLOPIE_API_URL`), so browsers see HTTPS only. `.env.be` has
-`FE_ORIGIN=https://hellopie-fe.vercel.app,http://localhost:3000`. Deployed from the working tree
+The web app calls the API through its Vercel rewrite (`HELLOPIE_API_URL=https://api.hellopie.xyz`). `.env.be` has
+`FE_ORIGIN=https://app.hellopie.xyz,https://hellopie-fe.vercel.app,http://localhost:3000`. Deployed from the working tree
 (`DEPLOY_FROM_WORKTREE=1`, revision `4899220-worktree`).
 
 Checked 6 Dec after the deploy: `/v1/health` ok with the engine up; `/internal/*` (plain, `/x/../`, `//x/`) `404` from
@@ -147,7 +149,7 @@ Files (`deploy/vps/`): `be.Dockerfile`, `engine.Dockerfile` (Node 24.22.1 slim, 
    (first), `FE_PROXY_SECRET` = the value on Vercel, `TELEGRAM_WEBHOOK_BASE` and `MCP_BASE_URL` = the API's HTTPS origin.
 2. HTTPS for the API, so the Vercel web app can reach it (below).
 
-### HTTPS until a domain exists
+### HTTPS for the API (done: `api.hellopie.xyz`, Let's Encrypt, 6 Dec)
 
 The Vercel web app builds `HELLOPIE_API_URL` in, and the chat streams Server-Sent Events, so the API needs a **stable**
 HTTPS name that carries SSE.
@@ -212,11 +214,11 @@ DEPLOY_HOST=root@<proxmox-node> DEPLOY_CT=<vmid> DEPLOY_FE_API_URL=https://<api>
 
 With `DEPLOY_API_ONLY=1` nothing is built, the two URLs are not needed, only `engine/`, `apps/be/`, `deploy/`, `chains/` and `sc/deployments/` are shipped, and the web app and landing units are stopped and disabled if they were on. The other checks and the rollback are the same; if a rollback restores a release that has the web app and landing, it starts them again but does not enable them at boot.
 
-For another SSH port use `DEPLOY_HOST=ssh://root@<server>:<port>`. `DEPLOY_APP_URL` becomes the landing page's `NEXT_PUBLIC_APP_URL` (its default is a separate deployment's app). Any `hellopie.xyz` name in either URL is refused.
+For another SSH port use `DEPLOY_HOST=ssh://root@<server>:<port>`. `DEPLOY_APP_URL` becomes the landing page's `NEXT_PUBLIC_APP_URL` (e.g. `https://app.hellopie.xyz`).
 
 Without `DEPLOY_CT` every command runs over SSH on `DEPLOY_HOST` itself; with it, through `pct exec` in that LXC.
 
-Run it from an up-to-date `main`: it refuses any other `HEAD` unless `DEPLOY_ALLOW_BRANCH=1`. It builds the web app on the machine that runs it (`next build` from `git archive HEAD` of `apps/fe/`, with `NEXT_PUBLIC_API_URL` = `DEPLOY_FE_API_URL`, required, and refused if it is a `hellopie.xyz` name, which are reserved for a separate deployment; it needs ~1.5 GB, more than the box can spare, so the box never builds; a failed build changes nothing), and the landing page the same way (`apps/landing/`, with `NEXT_PUBLIC_APP_URL` = `DEPLOY_APP_URL`, required, and `NEXT_PUBLIC_DEMO_VIDEO_URL` = `DEPLOY_LANDING_VIDEO_URL`, optional: without it the demo section shows its placeholder, since the video is not in git). Then it ships `git archive HEAD` of `engine/`, `apps/be/`, `apps/fe/`, `apps/landing/` and `deploy/` plus the built `.next` of both (without the cache) (never the working tree, so no local `.env`), runs `bun install --frozen-lockfile` (`--production` for `apps/fe` and `apps/landing`), swaps `/opt/hellopie/app` (the previous release stays in `/opt/hellopie/release-old`), restarts the four units and waits for both `/v1/health` (the backend's must report the new `revision`), the web app's home page and the landing's. Refuses to run with uncommitted changes in those folders.
+Run it from an up-to-date `main`: it refuses any other `HEAD` unless `DEPLOY_ALLOW_BRANCH=1`. It builds the web app on the machine that runs it (`next build` from `git archive HEAD` of `apps/fe/`, with `NEXT_PUBLIC_API_URL` = `DEPLOY_FE_API_URL`, required; it needs ~1.5 GB, more than the box can spare, so the box never builds; a failed build changes nothing), and the landing page the same way (`apps/landing/`, with `NEXT_PUBLIC_APP_URL` = `DEPLOY_APP_URL`, required, and `NEXT_PUBLIC_DEMO_VIDEO_URL` = `DEPLOY_LANDING_VIDEO_URL`, optional: without it the demo section shows its placeholder, since the video is not in git). Then it ships `git archive HEAD` of `engine/`, `apps/be/`, `apps/fe/`, `apps/landing/` and `deploy/` plus the built `.next` of both (without the cache) (never the working tree, so no local `.env`), runs `bun install --frozen-lockfile` (`--production` for `apps/fe` and `apps/landing`), swaps `/opt/hellopie/app` (the previous release stays in `/opt/hellopie/release-old`), restarts the four units and waits for both `/v1/health` (the backend's must report the new `revision`), the web app's home page and the landing's. Refuses to run with uncommitted changes in those folders.
 
 Before it changes anything it checks the box, and it stops with exit `3` (nothing changed) when:
 - `DEPLOY_CT` is empty and `DEPLOY_HOST` is a Proxmox node or cannot be reached;
