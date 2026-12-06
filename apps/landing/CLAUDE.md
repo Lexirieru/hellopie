@@ -23,7 +23,7 @@ bun run typecheck
 bun run build
 ```
 
-Env (`.env.example`): `NEXT_PUBLIC_APP_URL`, the web app's URL for "Open app" and the Mind cards; `NEXT_PUBLIC_DEMO_VIDEO_URL`, optional, the demo video: a direct video file, or a YouTube link shown as a youtube-nocookie embed (production: https://youtu.be/MaXS10hd9kE); `NEXT_PUBLIC_DOCS_URL`, `NEXT_PUBLIC_STATUS_URL`, `NEXT_PUBLIC_TRUST_URL`, optional, the footer's Docs, Status and Trust links (fallbacks are the Vercel URLs `https://hellopie-docs.vercel.app`, `https://hellopie-status.vercel.app`, `https://hellopie-trust.vercel.app`); `NEXT_PUBLIC_SITE_URL`, optional, the page's own URL for `metadataBase`. App default `https://hellopie-fe.vercel.app`; the landing is live at `https://hellopie-landing.vercel.app` (the `hellopie.xyz` names have no DNS).
+Env (`.env.example`): `NEXT_PUBLIC_APP_URL`, the web app's URL for "Open app" and the Mind cards; `NEXT_PUBLIC_DEMO_VIDEO_URL`, optional, the demo video: a direct video file, or a YouTube link shown as a youtube-nocookie embed (production: https://youtu.be/MaXS10hd9kE); `NEXT_PUBLIC_DOCS_URL`, `NEXT_PUBLIC_STATUS_URL`, `NEXT_PUBLIC_TRUST_URL`, optional, the footer's Docs, Status and Trust links (defaults `https://docs.hellopie.xyz`, `https://status.hellopie.xyz`, `https://trust.hellopie.xyz`); `NEXT_PUBLIC_SITE_URL`, optional, the page's own URL for `metadataBase` (default `https://hellopie.xyz`). App default `https://app.hellopie.xyz`; the landing is live at `https://hellopie.xyz` and `https://www.hellopie.xyz` (Vercel project `hellopie-landing`, since 6 Dec 2026; `https://hellopie-landing.vercel.app` still works).
 
 Assets: the favicon set comes from `design/logo/favicon/` (`app/favicon.ico`, `app/icon.svg`, `app/apple-icon.png`). Tokens in `app/globals.css` are copied from `design/landing.pen`. `public/draco/` is three.js's Draco decoder (for the GLB).
 
@@ -107,12 +107,12 @@ Measured on the production build (`bun run build && bun x next start`), Chrome a
 
 - `deploy/deploy.sh` builds this folder on the deploying machine (`next build` from `git archive HEAD`) and ships only `.next`; the box runs `next start` on port 3100 as `hellopie-landing.service` (`deploy/systemd/`). A merged `main` deploys it like the rest (`deploy/README.md`).
 - No demo video ships with the landing now (removed 29 Nov). `DEPLOY_LANDING_VIDEO_URL` (it becomes `NEXT_PUBLIC_DEMO_VIDEO_URL`) serves a new one from elsewhere.
-- `https://hellopie.xyz` served it from 12 Nov on that box (#266); the name has no DNS now (checked 6 Dec 2026), and the live landing is on Vercel.
+- `https://hellopie.xyz` served it from 12 Nov on that box (#266); since 6 Dec 2026 the name points at the Vercel project instead.
 
-## Deploying to Vercel (live at https://hellopie-landing.vercel.app since 6 Dec; each deploy needs Axel's approval)
+## Deploying to Vercel (live at https://hellopie.xyz since 6 Dec; each deploy needs Axel's approval)
 
 - Project settings: Root Directory `apps/landing`, framework Next.js (auto). Vercel sees `bun.lock` and installs with Bun.
-- Env: `NEXT_PUBLIC_APP_URL` (default `https://hellopie-fe.vercel.app`) and `NEXT_PUBLIC_DEMO_VIDEO_URL` (optional: a demo video; none is committed).
+- Env (production, 6 Dec 2026): `NEXT_PUBLIC_APP_URL=https://app.hellopie.xyz`, `NEXT_PUBLIC_DOCS_URL`, `NEXT_PUBLIC_STATUS_URL`, `NEXT_PUBLIC_TRUST_URL` (the `docs.`, `status.` and `trust.hellopie.xyz` names), `NEXT_PUBLIC_SITE_URL=https://hellopie.xyz` and `NEXT_PUBLIC_DEMO_VIDEO_URL=https://youtu.be/MaXS10hd9kE` (no video file is committed).
 - A build from a clean `git archive` of the branch passes and every asset the page uses is committed.
 - The page is fully static; images are plain `<img>` (no Vercel image optimisation needed). `next.config.ts` caches `/hero`, `/scenes`, `/minds`, `/brands`, `/partners` and `/draco` for a day (stale-while-revalidate for a week), since those files keep their names when they change.
 
