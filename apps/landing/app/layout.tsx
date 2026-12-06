@@ -10,7 +10,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 // The link preview (Ancung, 12 Nov): app/opengraph-image.png and twitter-image.png, the hero at
 // 1200 x 630, picked up by Next.js; metadataBase makes their URLs absolute.
 const DESCRIPTION =
-  "An AI helper that pays from an account you own on Base. Every money move asks you first, unless you set a rule, and the contracts it may call are enforced on chain where your Mind can't change them.";
+  "An AI helper that pays for you from an account you own. You decide what it may do and how much, and it can't change your limits.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hellopie.xyz"),
