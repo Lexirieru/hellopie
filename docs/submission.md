@@ -18,7 +18,7 @@ Event rules read 6 Dec 2026 from [ethglobal.com/events/agenticmarkets/info/detai
 | Contact emails | TODO(Axel) |
 | Track | TODO(Axel) |
 | Live demo URL (required by the ENS prize) | https://hellopie-fe.vercel.app |
-| Demo video URL | TODO(Axel) |
+| Demo video URL | https://youtu.be/MaXS10hd9kE |
 | Bloxchain Builder Feedback Form submitted (repo URL + link to FEEDBACK.md) | TODO(Axel): https://forms.gle/DKkTisEkeEeh7nay7 |
 | Uniswap Developer Feedback Form submitted (link to FEEDBACK.md) | TODO(Axel): https://developers.uniswap.org/hackathon-feedback |
 
@@ -97,7 +97,7 @@ Each Mind gets a name others can find, verify and pay: `<mind>.<owner>.hellopie.
 
 - Repository: https://github.com/Lexirieru/hellopie
 - Live demo: https://hellopie-fe.vercel.app (landing https://hellopie-landing.vercel.app, status https://hellopie-status.vercel.app, Trust Center https://hellopie-trust.vercel.app)
-- Demo video: TODO(Axel)
+- Demo video: https://youtu.be/MaXS10hd9kE
 - Judge guide: [JUDGE.md](../JUDGE.md)
 - On-chain proofs: [docs/proofs.md](proofs.md)
 - Builder feedback: [FEEDBACK.md](../FEEDBACK.md)

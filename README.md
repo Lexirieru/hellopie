@@ -5,7 +5,7 @@ HelloPie gives people AI agents ("Minds") that can pay for things without holdin
 Built for ETHGlobal Agentic Markets (partner prizes: Bloxchain by ParticleCS, ENS, Uniswap Foundation). Everything runs on testnets (Base Sepolia, Ethereum Sepolia). No real money moves.
 
 - Live demo: https://hellopie-fe.vercel.app (web app). Landing: https://hellopie-landing.vercel.app. Status: https://hellopie-status.vercel.app. Trust Center: https://hellopie-trust.vercel.app.
-- Demo video: `TODO(Axel): demo video URL`
+- Demo video: https://youtu.be/MaXS10hd9kE
 - On-chain proofs (every transaction, with explorer links): [docs/proofs.md](docs/proofs.md)
 - Judge guide: [JUDGE.md](JUDGE.md)
 - Builder feedback for Bloxchain, Uniswap and ENS: [FEEDBACK.md](FEEDBACK.md)

@@ -3,7 +3,7 @@
 What HelloPie does, what has run on chain, and how to check it yourself in about ten minutes. The full picture, with code paths, is in [README.md](README.md). Every transaction is listed in [docs/proofs.md](docs/proofs.md).
 
 - Live demo: https://hellopie-fe.vercel.app
-- Demo video: `TODO(Axel): demo video URL`
+- Demo video: https://youtu.be/MaXS10hd9kE
 - Landing: https://hellopie-landing.vercel.app · Trust Center: https://hellopie-trust.vercel.app · Status: https://hellopie-status.vercel.app · Docs: https://hellopie-docs.vercel.app (sources in [apps/docs](apps/docs))
 
 > A hackathon prototype for ETHGlobal Agentic Markets (Bloxchain, ENS and Uniswap prizes). Money runs on **Base Sepolia**, names on **Ethereum Sepolia**. Nothing moves real money.
