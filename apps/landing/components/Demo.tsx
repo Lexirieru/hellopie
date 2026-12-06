@@ -11,8 +11,11 @@ import { useEffect, useRef, useState } from "react";
 // source plays, a placeholder shows instead. Reduced motion: no autoplay, no slide-ups.
 
 const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_VIDEO_URL;
+// A YouTube link (youtu.be/<id>, youtube.com/watch?v=<id> or /embed/<id>) is shown as a privacy-enhanced
+// embed (youtube-nocookie.com) instead of a <video>, since YouTube serves no direct file.
+const YOUTUBE_ID = DEMO_URL?.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/)?.[1];
 const POSTER = "/demo/demo-poster.webp";
-const TITLE = "Two minutes with a Mind";
+const TITLE = "See a Mind at work";
 const HOW = [
   ["Pick a Mind", "Choose a personality and give it a name."],
   ["Give it an account", "Sign in with your wallet. Your Mind gets a governed account you own, allowed to call only USDC, EURC, Uniswap and Credits, with a daily limit you set."],
@@ -111,6 +114,22 @@ export function Demo() {
         </h2>
       </div>
 
+      {YOUTUBE_ID ? (
+        <div
+          className={`relative mx-auto aspect-video w-full max-w-[1067px] overflow-hidden rounded-[18px] bg-[#161614] md:rounded-[24px] ${seen ? "fade-in" : "opacity-0"}`}
+          style={{ animationDelay: `${words.length * 70 + 150}ms` }}
+        >
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?rel=0`}
+            title="HelloPie demo video"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+            className="absolute inset-0 h-full w-full border-0"
+          />
+        </div>
+      ) : (
       <button
         type="button"
         onClick={open}
@@ -160,6 +179,7 @@ export function Demo() {
           Watch with sound
         </span>}
       </button>
+      )}
 
       <div className="grid gap-5 md:grid-cols-3">
         {HOW.map(([t, d], k) => (
