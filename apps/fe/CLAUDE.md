@@ -36,7 +36,9 @@ bun run test       # unit tests (vitest)
 ```
 
 Env (`.env.example`, names only, no secrets; both are read when `next dev` / `next build` starts, so restart after changing them):
-- `HELLOPIE_API_URL`: the backend that `/api/v1/*` is forwarded to in local dev (default `http://localhost:4000`; hosted demo `https://api.hellopie.xyz`).
+- `HELLOPIE_API_URL`: the backend that `/api/v1/*` is forwarded to in local dev (default `http://localhost:4000`; the Vercel build uses the VPS API, `http://api-hellopie.43-159-63-76.sslip.io`).
+- `HELLOPIE_APP_URL` (optional, build time): the public web app URL that `next.config.js` redirects the old host `hellopie.jameshub.fun` to (default `https://hellopie-fe.vercel.app`; only that exact host redirects, never the app's own).
+- `NEXT_PUBLIC_STATUS_URL` (optional, build time): the status page linked from failed replies (default `https://hellopie-status.vercel.app`).
 - `NEXT_PUBLIC_API_URL`: set only for the hosted FE. The browser then calls the API directly instead of the proxy.
 - `NEXT_PUBLIC_REOWN_PROJECT_ID` (optional): the Reown (WalletConnect) project id; set it in `.env.local`, never in code. Empty turns WalletConnect off. A hosted build needs it at build time (add it to `deploy/deploy.sh` with the other `NEXT_PUBLIC_` value when hosting it; not done yet).
 - `FE_PROXY_SECRET` (server-only, proxy mode on Vercel): same value as the backend's `FE_PROXY_SECRET`. `proxy.ts` (Next 16's middleware, matcher `/api/v1/:path*`) then sends the visitor's IP (`X-Real-IP` / first `X-Forwarded-For`, set by Vercel) in `X-HelloPie-Client-IP` with the secret, so the backend's per-IP limits count each visitor and not Vercel's address. It always drops browser-sent copies of both headers. Checked locally 2 Dec 2026 against an echo server: the IP and secret arrive, a spoofed header is replaced, nothing is added without the secret, and SSE still streams event by event.

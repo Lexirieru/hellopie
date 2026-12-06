@@ -23,7 +23,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const chain = viemChainOf(info)
     // Made in the browser only (this provider renders nothing until the chain is read), so WalletConnect's metadata
     // can name this origin; the connector loads its provider lazily, on connect.
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://app.hellopie.xyz"
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://hellopie-fe.vercel.app"
     const connectors = reownProjectId
       ? [injected(), walletConnect({ projectId: reownProjectId, showQrModal: true, metadata: { name: "HelloPie", description: "Minds that ask before they pay.", url: origin, icons: [`${origin}/favicon.ico`] } })]
       : [injected()]
