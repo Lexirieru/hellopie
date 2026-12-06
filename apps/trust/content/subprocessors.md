@@ -63,12 +63,7 @@ Services outside HelloPie that receive data when you use it. Each entry says wha
 ### Vercel
 - **Function:** web hosting
 - **Runs in:** Vercel
-- **Used for:** status.hellopie.xyz and this trust site.
-
-### Cloudflare
-- **Function:** DNS and tunnel
-- **Runs in:** Cloudflare
-- **Used for:** the public names `hellopie.xyz`, `app.hellopie.xyz` and `api.hellopie.xyz`, through a Cloudflare Tunnel to the hosted demo.
+- **Used for:** the web app, the landing page, the status page, the docs and this trust site.
 
 ### Telegram
 - **Function:** chat bot (optional)

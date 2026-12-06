@@ -1,5 +1,5 @@
 import generated from './generated/pages.json'
-import { SITE_URL } from './site'
+import { DOCS_URL, SITE_URL } from './site'
 import { TABS } from './tabs'
 
 export { TABS }
@@ -36,7 +36,7 @@ export function llmsTxt(base = SITE_URL): string {
   const list = TABS.map((t) => bySlug.get(t.slug)!)
     .map((p) => `- [${p.title}](${base}${markdownUrl(p.slug)}): ${p.description}`)
     .join('\n')
-  return `# HelloPie Trust Center\n\n> ${bySlug.get('')!.description}\n\nEverything runs on Base Sepolia (testnet); Base mainnet is not used yet. Every page below is Markdown; the HTML version is the same path without \`.md\`. The product docs are at https://docs.hellopie.xyz.\n\n## Pages\n\n${list}\n`
+  return `# HelloPie Trust Center\n\n> ${bySlug.get('')!.description}\n\nEverything runs on Base Sepolia (testnet); Base mainnet is not used yet. Every page below is Markdown; the HTML version is the same path without \`.md\`. The product docs are at ${DOCS_URL}.\n\n## Pages\n\n${list}\n`
 }
 
 /** Splits Markdown at headings of one level: the text before the first one, then each section. */

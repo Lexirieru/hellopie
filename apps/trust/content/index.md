@@ -13,11 +13,11 @@ What each part of HelloPie is covered by. Every "Yes" links to its proof. "N/A" 
 |---|---|---|---|---|
 | Chat inference (NEAR AI Cloud) | [Yes](https://proof.t16z.com/reports/1b374e5b10031496c6c45bc7749038d7e7cd26a16996455f893b6b5dd44a9db2) | N/A | N/A | [Yes](https://github.com/Lexirieru/hellopie/blob/main/engine/src/verify.ts) |
 | Mind wallet (Bloxchain governed account, Mind role) | N/A | [Yes](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/agentWallet.ts) | N/A | [Yes](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/agentWallet.ts) |
-| Credits contract (pay as you go) | N/A | [Yes](https://github.com/Lexirieru/hellopie/blob/main/sc/src/Credits.sol) | Not yet (to be redeployed) | [Yes](https://github.com/Lexirieru/hellopie/blob/main/sc/src/Credits.sol) |
-| MindRegistry contract | N/A | N/A | Not yet (to be redeployed) | [Yes](https://github.com/Lexirieru/hellopie/blob/main/sc/src/MindRegistry.sol) |
+| Credits contract (pay as you go) | N/A | [Yes](https://github.com/Lexirieru/hellopie/blob/main/sc/src/Credits.sol) | [Yes](https://sepolia.basescan.org/address/0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc#code) | [Yes](https://github.com/Lexirieru/hellopie/blob/main/sc/src/Credits.sol) |
+| MindRegistry contract | N/A | N/A | [Yes](https://sepolia.basescan.org/address/0x9624b519b7feFa60e64e70918E8AeB7B7d2238aB#code) | [Yes](https://github.com/Lexirieru/hellopie/blob/main/sc/src/MindRegistry.sol) |
 | Hosted demo (app and API) | N/A | N/A | N/A | [Yes](https://github.com/Lexirieru/hellopie) |
 
-HelloPie's own contracts (MindRegistry and Credits) are not deployed yet on the current setup; they will be redeployed to Base Sepolia (testnet) first, and Base mainnet is not planned yet ([deployments](https://github.com/Lexirieru/hellopie/blob/main/sc/README.md#deployed)). "Source public" means the code is published to be read and run locally; the license is all rights reserved, not an open-source license ([LICENSE](https://github.com/Lexirieru/hellopie/blob/main/LICENSE)). The hosted API names the commit it runs at [api.hellopie.xyz/v1/health](https://api.hellopie.xyz/v1/health) (`revision`).
+HelloPie's own contracts are deployed and source-verified on Base Sepolia (testnet) since 6 Dec 2026: [MindRegistry](https://sepolia.basescan.org/address/0x9624b519b7feFa60e64e70918E8AeB7B7d2238aB#code) and [Credits](https://sepolia.basescan.org/address/0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc#code) ([deployments](https://github.com/Lexirieru/hellopie/blob/main/sc/README.md#deployed)). Replies have been charged on chain through Credits ([proofs](https://github.com/Lexirieru/hellopie/blob/main/docs/proofs.md)). Base mainnet: not deployed. "Source public" means the code is published under the MIT license ([LICENSE](https://github.com/Lexirieru/hellopie/blob/main/LICENSE)). The hosted API names the commit it runs at [/v1/health](http://api-hellopie.43-159-63-76.sslip.io/v1/health) (`revision`).
 
 ## Controls
 
@@ -36,10 +36,10 @@ The owner's own wallet address is the account's owner, and a separate recovery a
 Every charge for a reply is capped per call ($2) and by the account's daily cap ($20 by default, which the owner can change with `setDailyCap`), each charge ref works once, and unused credits can be withdrawn at any time, even while the contract is paused. See [`sc/src/Credits.sol`](https://github.com/Lexirieru/hellopie/blob/main/sc/src/Credits.sol) and its [tests](https://github.com/Lexirieru/hellopie/blob/main/sc/test/Credits.t.sol).
 
 ### Verified replies
-Each reply's signature is checked against NEAR AI Cloud's TEE attestation before the badge shows, and the proof opens on Phala's TEE Explorer. See [Verified replies](https://docs.hellopie.xyz/verified-replies).
+Each reply's signature is checked against NEAR AI Cloud's TEE attestation before the badge shows, and the proof opens on Phala's TEE Explorer. See [Verified replies](https://hellopie-docs.vercel.app/verified-replies).
 
 ### Secrets the model never sees
-API keys are encrypted with AES-256-GCM and filled in only by the tool, for the hosts the owner listed. Any per-Mind secret the backend keeps is encrypted the same way, bound to its Mind. See [`apps/be/src/crypto.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/crypto.ts) and [Connections and keys](https://docs.hellopie.xyz/connections).
+API keys are encrypted with AES-256-GCM and filled in only by the tool, for the hosts the owner listed. Any per-Mind secret the backend keeps is encrypted the same way, bound to its Mind. See [`apps/be/src/crypto.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/crypto.ts) and [Connections and keys](https://hellopie-docs.vercel.app/connections).
 
 ### Verified contract source
-MindRegistry and Credits are UUPS proxies, deployed only through the OpenZeppelin Upgrades scripts and always source-verified on Basescan. They are not deployed yet on the current setup; the addresses will be listed here once they are. See [Contracts](https://docs.hellopie.xyz/contracts).
+MindRegistry and Credits are UUPS proxies, deployed only through the OpenZeppelin Upgrades scripts and always source-verified on Basescan. On Base Sepolia: [MindRegistry](https://sepolia.basescan.org/address/0x9624b519b7feFa60e64e70918E8AeB7B7d2238aB#code) and [Credits](https://sepolia.basescan.org/address/0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc#code), both verified. See [Contracts](https://hellopie-docs.vercel.app/contracts).

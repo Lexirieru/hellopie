@@ -6,17 +6,17 @@ description: Dated changes to HelloPie's security, verification and availability
 ### Minds act from a Bloxchain governed account
 Published 6 December 2026 · Wallet
 
-Each Mind now operates a Bloxchain governed account on Base Sepolia. The owner's address owns it, HelloPie's relayer only broadcasts, and the Mind's role may call only USDC, EURC, Uniswap SwapRouter02 and Credits, with whitelisted functions; anything else is rejected on chain. Daily caps are enforced by the backend, since Bloxchain has no on-chain amount limits. HelloPie's own contracts will be redeployed for this setup. See [`apps/be/src/agentWallet.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/agentWallet.ts).
+Each Mind now operates a Bloxchain governed account on Base Sepolia. The owner's address owns it, HelloPie's relayer only broadcasts, and the Mind's role may call only USDC, EURC, Uniswap SwapRouter02 and Credits, with whitelisted functions; anything else is rejected on chain. Daily caps are enforced by the backend, since Bloxchain has no on-chain amount limits. HelloPie's own contracts, MindRegistry and Credits, are deployed and verified on Base Sepolia ([Credits](https://sepolia.basescan.org/address/0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc#code)). See [`apps/be/src/agentWallet.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/agentWallet.ts).
 
 ### Status page checks the Base services
 Published 6 December 2026 · Availability
 
-[status.hellopie.xyz](https://status.hellopie.xyz) checks Base Sepolia RPC, the x402 facilitator and Uniswap USDC/EURC quotes, next to HelloPie's API and engine, NEAR AI Cloud and the TEE Explorer. See [`apps/be/src/status.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/status.ts).
+[The status page](https://hellopie-status.vercel.app) checks Base Sepolia RPC, the x402 facilitator and Uniswap USDC/EURC quotes, next to HelloPie's API and engine, NEAR AI Cloud and the TEE Explorer. See [`apps/be/src/status.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/status.ts).
 
 ### Status page live, after two provider outages
 Published 13 November 2026 · Availability
 
-[status.hellopie.xyz](https://status.hellopie.xyz) checks HelloPie and its providers every 5 minutes. It was built after two outages from outside HelloPie's code in one night: NEAR AI embeddings hung, and a quote API timed out. Minds now say plainly when a provider is down and point to the status page.
+[The status page](https://hellopie-status.vercel.app) checks HelloPie and its providers every 5 minutes. It was built after two outages from outside HelloPie's code in one night: NEAR AI embeddings hung, and a quote API timed out. Minds now say plainly when a provider is down and point to the status page.
 
 ### Check a verified reply on Phala's TEE Explorer
 Published 12 November 2026 · Verification
