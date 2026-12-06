@@ -17,7 +17,7 @@ Event rules read 6 Dec 2026 from [ethglobal.com/events/agenticmarkets/info/detai
 | Members and their ETHGlobal accounts | TODO(Axel) |
 | Contact emails | TODO(Axel) |
 | Track | TODO(Axel) |
-| Live demo URL (required by the ENS prize) | https://hellopie-fe.vercel.app |
+| Live demo URL (required by the ENS prize) | https://app.hellopie.xyz |
 | Demo video URL | https://youtu.be/MaXS10hd9kE |
 | Bloxchain Builder Feedback Form submitted (repo URL + link to FEEDBACK.md) | TODO(Axel): https://forms.gle/DKkTisEkeEeh7nay7 |
 | Uniswap Developer Feedback Form submitted (link to FEEDBACK.md) | TODO(Axel): https://developers.uniswap.org/hackathon-feedback |
@@ -91,12 +91,12 @@ Each Mind gets a name others can find, verify and pay: `<mind>.<owner>.hellopie.
 - `treasury.axel.hellopie.eth`: [resolver with records](https://sepolia.etherscan.io/tx/0xbc249b0827c68783665b396dc8de4ec8777816a968e33e4b029bda493221dd5a), [subname](https://sepolia.etherscan.io/tx/0x9da176ce41c7d22f08b629e6d4d92cc34ad69afb8a1af836784c9ebc7f10fdb7), [EAC edit by the Mind's key](https://sepolia.etherscan.io/tx/0x26c9cdf6540963edeb7d78f60a48eded53797877c8bf8487dd5dd330c74c8491)
 - ERC-8004 agent id 11074: [register](https://sepolia.basescan.org/tx/0x742031baa4cfee15249ff019fe78f603a30d981df5cb297df929278645f11b6c)
 - All transactions and resolved records: [docs/proofs.md §3](proofs.md#3-ens-ethereum-sepolia-ensv2-and-erc-8004)
-- Live demo: https://hellopie-fe.vercel.app (the ENS prize does not accept a video alone)
+- Live demo: https://app.hellopie.xyz (the ENS prize does not accept a video alone)
 
 ## Links
 
 - Repository: https://github.com/Lexirieru/hellopie
-- Live demo: https://hellopie-fe.vercel.app (landing https://hellopie-landing.vercel.app, status https://hellopie-status.vercel.app, Trust Center https://hellopie-trust.vercel.app)
+- Live demo: https://app.hellopie.xyz (landing https://hellopie.xyz, status https://status.hellopie.xyz, Trust Center https://trust.hellopie.xyz)
 - Demo video: https://youtu.be/MaXS10hd9kE
 - Judge guide: [JUDGE.md](../JUDGE.md)
 - On-chain proofs: [docs/proofs.md](proofs.md)
@@ -135,6 +135,6 @@ Format: a stickman hook made with Google Flow, then real screen recordings of th
 
 ### Close (3:20 to 3:35)
 
-Stickman owner asleep, phone shows "Invoice paid in EUR". Voiceover: "HelloPie: agents that pay, inside limits you set on chain." End card: repo URL, live demo URL (https://hellopie-fe.vercel.app), "Bloxchain · Uniswap · ENS · NEAR AI".
+Stickman owner asleep, phone shows "Invoice paid in EUR". Voiceover: "HelloPie: agents that pay, inside limits you set on chain." End card: repo URL, live demo URL (https://app.hellopie.xyz), "Bloxchain · Uniswap · ENS · NEAR AI".
 
 Recording notes: use testnet amounts only. Show explorer pages for every transaction you mention. Keep keys, `.env` files and private browser tabs off screen.

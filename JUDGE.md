@@ -2,9 +2,9 @@
 
 What HelloPie does, what has run on chain, and how to check it yourself in about ten minutes. The full picture, with code paths, is in [README.md](README.md). Every transaction is listed in [docs/proofs.md](docs/proofs.md).
 
-- Live demo: https://hellopie-fe.vercel.app
+- Live demo: https://app.hellopie.xyz
 - Demo video: https://youtu.be/MaXS10hd9kE
-- Landing: https://hellopie-landing.vercel.app · Trust Center: https://hellopie-trust.vercel.app · Status: https://hellopie-status.vercel.app · Docs: https://hellopie-docs.vercel.app (sources in [apps/docs](apps/docs))
+- Landing: https://hellopie.xyz · Trust Center: https://trust.hellopie.xyz · Status: https://status.hellopie.xyz · Docs: https://docs.hellopie.xyz (sources in [apps/docs](apps/docs))
 
 > A hackathon prototype for ETHGlobal Agentic Markets (Bloxchain, ENS and Uniswap prizes). Money runs on **Base Sepolia**, names on **Ethereum Sepolia**. Nothing moves real money.
 
@@ -40,9 +40,9 @@ Resolve the name yourself: open `treasury.axel.hellopie.eth` in the [ENS app (Se
 
 ## Try it on the hosted app
 
-https://hellopie-fe.vercel.app
+https://app.hellopie.xyz
 
-The API behind it runs on a VPS over plain HTTP for now; the web app reaches it through Vercel's proxy, so the browser only talks HTTPS. HTTPS on the API and a custom domain come later.
+The API behind it is https://api.hellopie.xyz (a VPS, HTTPS); the web app reaches it through its own `/api/v1` proxy on Vercel. If a `hellopie.xyz` name does not answer, https://hellopie-fe.vercel.app serves the same app.
 
 You need a browser wallet (MetaMask, Rabby, Coinbase Wallet) on Base Sepolia with a little ETH for the mint and some USDC from the [Coinbase faucet](https://portal.cdp.coinbase.com/products/faucet).
 

@@ -33,7 +33,7 @@ HelloPie is an AI agent ("Mind") platform, now targeting ETHGlobal (Bloxchain, E
 | `apps/docs` | Mintlify docs site. |
 | `docs/` | Shared technical docs: `api-contract.md`, `openapi.json`, `security/`. |
 | `design/` | Design tokens, screens, Mind characters. |
-| `deploy/` | Hosted demo scripts and systemd units; `deploy/vps/` (Docker on a shared VPS) and `deploy/vercel.md` (web apps on Vercel), prepared, not deployed. |
+| `deploy/` | Hosted demo scripts and systemd units; `deploy/vps/` (the API in Docker on a shared VPS, `https://api.hellopie.xyz`) and `deploy/vercel.md` (web apps on Vercel under `hellopie.xyz`), live since 6 Dec. |
 
 Root files for judges: `README.md` (reproduce the core flow, prize tracks), `JUDGE.md` (judge guide), `FEEDBACK.md` (builder feedback for Bloxchain, Uniswap and ENS; the Bloxchain and Uniswap prizes require it at the repo root). `docs/submission.md` is the ETHGlobal submission draft.
 

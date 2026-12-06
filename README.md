@@ -4,7 +4,7 @@ HelloPie gives people AI agents ("Minds") that can pay for things without holdin
 
 Built for ETHGlobal Agentic Markets (partner prizes: Bloxchain by ParticleCS, ENS, Uniswap Foundation). Everything runs on testnets (Base Sepolia, Ethereum Sepolia). No real money moves.
 
-- Live demo: https://hellopie-fe.vercel.app (web app). Landing: https://hellopie-landing.vercel.app. Status: https://hellopie-status.vercel.app. Trust Center: https://hellopie-trust.vercel.app.
+- Live demo: https://app.hellopie.xyz (web app). Landing: https://hellopie.xyz. Status: https://status.hellopie.xyz. Trust Center: https://trust.hellopie.xyz.
 - Demo video: https://youtu.be/MaXS10hd9kE
 - On-chain proofs (every transaction, with explorer links): [docs/proofs.md](docs/proofs.md)
 - Judge guide: [JUDGE.md](JUDGE.md)
@@ -96,7 +96,7 @@ Base mainnet: nothing deployed.
 
 ### Hosted
 
-Web app: https://hellopie-fe.vercel.app (landing https://hellopie-landing.vercel.app, status https://hellopie-status.vercel.app, Trust Center https://hellopie-trust.vercel.app). The API behind it runs on a VPS over plain HTTP for now; the web app reaches it through Vercel's proxy, so the browser only talks HTTPS. HTTPS on the API and a custom domain come later. Steps for judges are in [JUDGE.md](JUDGE.md). You need a browser wallet on Base Sepolia, a little Base Sepolia ETH and USDC ([Coinbase faucet](https://portal.cdp.coinbase.com/products/faucet)), and some Sepolia ETH if you create the ENS name from your own wallet.
+Web app: https://app.hellopie.xyz (landing https://hellopie.xyz, status https://status.hellopie.xyz, Trust Center https://trust.hellopie.xyz). The API behind it is https://api.hellopie.xyz (a VPS, HTTPS with Let's Encrypt); the web app reaches it through its own `/api/v1` proxy on Vercel. The `*.vercel.app` URLs (`hellopie-fe`, `hellopie-landing`, `hellopie-status`, `hellopie-trust`, `hellopie-docs`) still work as fallbacks. Steps for judges are in [JUDGE.md](JUDGE.md). You need a browser wallet on Base Sepolia, a little Base Sepolia ETH and USDC ([Coinbase faucet](https://portal.cdp.coinbase.com/products/faucet)), and some Sepolia ETH if you create the ENS name from your own wallet.
 
 ### Local
 

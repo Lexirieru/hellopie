@@ -43,7 +43,7 @@ Write in the PR what ran and what you could not run, with the reason.
 
 ## Things that are easy to break
 
-- **Domains.** `hellopie.xyz` and its `app.`, `api.` and `agents.` names are reserved for a separate deployment. This build must not deploy there or point at them.
+- **Domains.** This build is public on `hellopie.xyz` (landing, also `www.`), `app.` (web app), `api.` (backend on the VPS), `docs.`, `status.` and `trust.` (since 6 Dec 2026). The Vercel `*.vercel.app` URLs still work as fallbacks. Details in `deploy/vercel.md`.
 - **The banned name** (the word "hello" joined to "near") must not appear anywhere, including file names, images and video.
 - **Mainnet**: every transaction the product sends carries the ERC-8021 tag. Untagged ones can never be credited.
 - **Migrations only add** (new tables, new columns with defaults). The deploy refuses `drop`, `delete`, `truncate` and `alter … type`.
