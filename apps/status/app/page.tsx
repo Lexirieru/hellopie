@@ -12,7 +12,7 @@ export default async function Page() {
       <AutoRefresh />
       <BarSheet />
       <header className="top">
-        <a className="brand" href="https://hellopie.xyz">
+        <a className="brand" href={process.env.NEXT_PUBLIC_LANDING_URL || "https://hellopie-landing.vercel.app"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icon.svg" alt="" width={32} height={32} />
           <span>
@@ -38,7 +38,7 @@ function Unreachable() {
   return (
     <section className="banner down">
       <h1>Can't reach the status API</h1>
-      <p>This page couldn't read api.hellopie.xyz just now. That alone doesn't mean the app is down; try again in a minute.</p>
+      <p>This page couldn't read HelloPie's status API just now. That alone doesn't mean the app is down; try again in a minute.</p>
     </section>
   );
 }
