@@ -1,0 +1,101 @@
+{
+  "$comment": "One entry per network HelloPie runs on. Backend and engine read this file; the web app reads it from GET /v1/chain. Our own contract addresses come from sc/deployments/<chainId>.json. To add a chain: add an entry, deploy with sc/script/Deploy.s.sol, and set CHAIN=<key>. Unsupported features are null and the product hides them.",
+  "chains": {
+    "base-sepolia": {
+      "chainId": 84532,
+      "name": "Base Sepolia",
+      "testnet": true,
+      "rpcUrl": "https://sepolia.base.org",
+      "explorer": "https://sepolia.basescan.org",
+      "nativeSymbol": "ETH",
+      "nativeToken": null,
+      "faucet": "https://portal.cdp.coinbase.com/products/faucet",
+      "attributionRequired": false,
+      "stablecoins": {
+        "USDC": {
+          "address": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "decimals": 6,
+          "currency": "USD",
+          "x402": {
+            "name": "USDC",
+            "version": "2",
+            "method": "eip3009"
+          }
+        },
+        "EURC": {
+          "address": "0x808456652fdb597867f38412077A9182bf77359F",
+          "decimals": 6,
+          "currency": "EUR",
+          "x402": null
+        }
+      },
+      "bloxchain": {
+        "basicFactory": "0xd0b7fb73518a6f02a06213c909ecb9f410c48da8",
+        "basicAccount": "0xcd82b509a099b69e612ebc8c20bbe9f900b17402",
+        "engineBlox": "0x3500b5a7b73d691b32cec7bb7346dc16e78808a3",
+        "timeLockPeriodSec": 86400
+      },
+      "erc8004": {
+        "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+        "reputationRegistry": "0x8004B663056A597Dffe9eCcC1965A193B7388713",
+        "scan": "https://8004scan.io",
+        "scanSlug": null
+      },
+      "ens": {
+        "chainId": 11155111,
+        "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+        "parent": "hellopie.eth",
+        "parentRegistry": "0xB09757818Baf66aadC08397A586FFc8659dc2565",
+        "parentResolver": "0x500516E7AFa180ABab79D646dc88b885870Cae4f",
+        "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+        "ethRegistry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+        "ethRegistrar": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3",
+        "verifiableFactory": "0xda70306c98e97ece36f997a21368e53298572991",
+        "resolverImpl": "0x115eb53f0c60696633855f90b138178fb40b2b2c",
+        "userRegistryImpl": "0x0822d199699f0a9d378617817a1439663234a126",
+        "paymentToken": "0x240b0316df57887dbbe58b586508b19e633a14aa",
+        "app": "https://sepolia.app.ens.domains"
+      },
+      "basenames": {
+        "$comment": "Basenames testnet (basetest.eth) on Base Sepolia. Addresses from github.com/base/basenames README (Base Sepolia and Sepolia tables), each checked with cast code on 6 Dec 2026. Names are registered through the UpgradeableRegistrarController proxy and resolved by the UpgradeableL2Resolver proxy; on L1 Sepolia basetest.eth resolves through the L1Resolver (CCIP-Read). Script: apps/be/scripts/basename-setup.ts.",
+        "parent": "basetest.eth",
+        "registry": "0x1493b2567056c2181630115660963E13A8E32735",
+        "baseRegistrar": "0xa0c70ec36c010b55e3c434d6c6ebeec50c705794",
+        "registrarController": "0x82c858CDF64b3D893Fe54962680edFDDC37e94C8",
+        "legacyRegistrarController": "0x49ae3cc2e3aa768b1e5654f5d3c6002144a59581",
+        "l2Resolver": "0x85C87e548091f204C2d0350b39ce1874f02197c6",
+        "legacyL2Resolver": "0x6533C94869D28fAA8dF77cc63f9e2b2D6Cf77eBA",
+        "reverseRegistrar": "0x876eF94ce0773052a2f81921E70FF25a5e76841f",
+        "priceOracle": "0x2b73408052825e17e0fe464f92de85e8c7723231",
+        "l1ChainId": 11155111,
+        "l1Resolver": "0x084D10C07EfEecD9fFc73DEb38ecb72f9eEb65aB"
+      },
+      "x402": {
+        "facilitatorUrl": "https://x402.org/facilitator",
+        "network": "eip155:84532"
+      },
+      "uniswap": {
+        "factoryV3": "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24",
+        "swapRouter02": "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4",
+        "quoterV2": "0xC5290058841028F1614F3A6F0F5816cAd0df5E27",
+        "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "tradingApiUrl": "https://trade-api.gateway.uniswap.org/v1",
+        "pairs": [
+          {
+            "a": "USDC",
+            "b": "EURC",
+            "fee": 500
+          }
+        ]
+      },
+      "bridge": {
+        "provider": "lifi",
+        "apiUrl": "https://li.quest/v1",
+        "contract": null,
+        "quoteFrom": "base"
+      },
+      "marketplace": null,
+      "erc8183": null
+    }
+  }
+}
