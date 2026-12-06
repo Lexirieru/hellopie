@@ -11,12 +11,12 @@ Each Mind now operates a Bloxchain governed account on Base Sepolia. The owner's
 ### Status page checks the Base services
 Published 6 December 2026 · Availability
 
-[The status page](https://hellopie-status.vercel.app) checks Base Sepolia RPC, the x402 facilitator and Uniswap USDC/EURC quotes, next to HelloPie's API and engine, NEAR AI Cloud and the TEE Explorer. See [`apps/be/src/status.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/status.ts).
+[The status page](https://status.hellopie.xyz) checks Base Sepolia RPC, the x402 facilitator and Uniswap USDC/EURC quotes, next to HelloPie's API and engine, NEAR AI Cloud and the TEE Explorer. See [`apps/be/src/status.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/status.ts).
 
 ### Status page live, after two provider outages
 Published 13 November 2026 · Availability
 
-[The status page](https://hellopie-status.vercel.app) checks HelloPie and its providers every 5 minutes. It was built after two outages from outside HelloPie's code in one night: NEAR AI embeddings hung, and a quote API timed out. Minds now say plainly when a provider is down and point to the status page.
+[The status page](https://status.hellopie.xyz) checks HelloPie and its providers every 5 minutes. It was built after two outages from outside HelloPie's code in one night: NEAR AI embeddings hung, and a quote API timed out. Minds now say plainly when a provider is down and point to the status page.
 
 ### Check a verified reply on Phala's TEE Explorer
 Published 12 November 2026 · Verification
