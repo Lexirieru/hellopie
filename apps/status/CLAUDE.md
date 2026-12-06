@@ -1,12 +1,12 @@
 # CLAUDE.md — apps/status
 
-The public status page, live at **https://hellopie-status.vercel.app** (`status.hellopie.xyz` has no DNS): whether HelloPie and the services it runs on answer: `hellopie-api`, `hellopie-engine` (group HelloPie), `nearai-chat`, `nearai-embeddings` (AI, NEAR AI Cloud private TEE), `base-rpc`, `x402-facilitator`, `uniswap-quote` (Base: Base Sepolia RPC, the x402 facilitator, Uniswap USDC/EURC quotes through QuoterV2), `tee-explorer` (Partners, shown as "Other services"). The list and impact lines live in `apps/be/src/status.ts`; `lib/fixture.ts` copies them. Built 13 Nov 2026 after two outages from outside our code in one night; now checks the Base Sepolia services (the backend list in `apps/be/src/status.ts` must use the same ids). Owner: Axel. Root rules in `/CLAUDE.md` also apply.
+The public status page, live at **https://status.hellopie.xyz** (Vercel project `hellopie-status`; `https://hellopie-status.vercel.app` still works): whether HelloPie and the services it runs on answer: `hellopie-api`, `hellopie-engine` (group HelloPie), `nearai-chat`, `nearai-embeddings` (AI, NEAR AI Cloud private TEE), `base-rpc`, `x402-facilitator`, `uniswap-quote` (Base: Base Sepolia RPC, the x402 facilitator, Uniswap USDC/EURC quotes through QuoterV2), `tee-explorer` (Partners, shown as "Other services"). The list and impact lines live in `apps/be/src/status.ts`; `lib/fixture.ts` copies them. Built 13 Nov 2026 after two outages from outside our code in one night; now checks the Base Sepolia services (the backend list in `apps/be/src/status.ts` must use the same ids). Owner: Axel. Root rules in `/CLAUDE.md` also apply.
 
 **Update this file in the same PR whenever you change setup, commands, env vars, the data contract or where it is deployed.**
 
 ## How it works
 
-- The **backend** probes every service every 5 minutes, keeps 8 days of results and serves them at `GET /v1/status` (today `http://api-hellopie.43-159-63-76.sslip.io/v1/status`) (public, CORS `*`, cached 30 s; contract in `docs/api-contract.md` and `lib/status.ts`). This app only reads that.
+- The **backend** probes every service every 5 minutes, keeps 8 days of results and serves them at `GET /v1/status` (`https://api.hellopie.xyz/v1/status`) (public, CORS `*`, cached 30 s; contract in `docs/api-contract.md` and `lib/status.ts`). This app only reads that.
 - One server-rendered page (`app/page.tsx`), revalidated every 30 s (`revalidate`), so it works without JavaScript. A small client component (`AutoRefresh.tsx`) refreshes it every minute while the tab is visible.
 - If the status API can't be read, the page says so ("Can't reach the status API"); it never shows everything as down.
 - 48 bars of 30 minutes (the last 24 h), each the worst check in it; uptime counts slow answers as up. A down service shows its `impact` line (what users see); a slow one says it still works.
@@ -29,10 +29,10 @@ bun run build
 
 ## Env
 
-- `STATUS_API_URL`: where `/v1/status` lives. Default `http://api-hellopie.43-159-63-76.sslip.io/v1/status` (the VPS API); for a local backend `http://localhost:4000/v1/status`.
-- `NEXT_PUBLIC_LANDING_URL`, `NEXT_PUBLIC_SITE_URL` (optional, build time): the header brand link and this page's own URL (`metadataBase`); defaults `https://hellopie-landing.vercel.app` and `https://hellopie-status.vercel.app`.
+- `STATUS_API_URL`: where `/v1/status` lives. Default `https://api.hellopie.xyz/v1/status` (the VPS API); for a local backend `http://localhost:4000/v1/status`.
+- `NEXT_PUBLIC_LANDING_URL`, `NEXT_PUBLIC_SITE_URL` (optional, build time): the header brand link and this page's own URL (`metadataBase`); defaults `https://hellopie.xyz` and `https://status.hellopie.xyz`.
 - `STATUS_FIXTURE=1`: use `lib/fixture.ts` instead of the API (local work only).
 
 ## Deploy
 
-On **Vercel**, project `hellopie-status`, https://hellopie-status.vercel.app, deployed from a clean `git archive` export (`deploy/vercel.md`). A custom domain later: add it to the project and set the env vars above.
+On **Vercel**, project `hellopie-status`, https://status.hellopie.xyz, deployed from a clean `git archive` export (`deploy/vercel.md`). Production env (6 Dec 2026): `STATUS_API_URL=https://api.hellopie.xyz/v1/status`, `NEXT_PUBLIC_LANDING_URL=https://hellopie.xyz`, `NEXT_PUBLIC_SITE_URL=https://status.hellopie.xyz`.

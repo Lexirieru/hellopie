@@ -31,7 +31,7 @@ export const GROUPS: Service["group"][] = ["HelloPie", "AI", "Base", "Partners"]
 export const GROUP_LABEL: Record<Service["group"], string> = { HelloPie: "HelloPie", AI: "AI (NEAR AI Cloud, private TEE)", Base: "Base", Partners: "Other services" }
 
 // Read when the page is rendered, so a deploy can point it elsewhere (STATUS_API_URL) without a rebuild of the code.
-export const statusUrl = () => process.env.STATUS_API_URL ?? "http://api-hellopie.43-159-63-76.sslip.io/v1/status"
+export const statusUrl = () => process.env.STATUS_API_URL ?? "https://api.hellopie.xyz/v1/status"
 
 // A plain fetch, revalidated every 30 s by Next (the backend caches its answer for 30 s too). Any failure
 // becomes null, and the page says it can't reach the status API rather than showing everything as down.

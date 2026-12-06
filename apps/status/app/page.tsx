@@ -12,7 +12,7 @@ export default async function Page() {
       <AutoRefresh />
       <BarSheet />
       <header className="top">
-        <a className="brand" href={process.env.NEXT_PUBLIC_LANDING_URL || "https://hellopie-landing.vercel.app"}>
+        <a className="brand" href={process.env.NEXT_PUBLIC_LANDING_URL || "https://hellopie.xyz"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icon.svg" alt="" width={32} height={32} />
           <span>
