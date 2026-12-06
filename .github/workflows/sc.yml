@@ -1,0 +1,35 @@
+# Contract CI (Foundry): build, the unit and fuzz tests, and a storage-layout-safe build for the upgrade plugin.
+# No secrets: nothing touches a live chain. Versions match sc/foundry.toml and sc/CLAUDE.md.
+name: sc
+
+on:
+  pull_request:
+    paths: ['sc/**', '.github/workflows/sc.yml']
+  push:
+    branches: [main]
+    paths: ['sc/**', '.github/workflows/sc.yml']
+
+concurrency:
+  group: sc-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: sc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+      - run: forge --version
+      - run: forge build --sizes
+      - run: forge test -vv
