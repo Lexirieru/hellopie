@@ -1,6 +1,6 @@
 # Contributing to HelloPie
 
-Team: Axel (product, contracts, backend), Ancung (web app), Nabil (brand, landing, characters, demo video), James (devops, backend, server). Target: ETHGlobal (Bloxchain, ENS and Uniswap prizes).
+Maintainer: Lexirieru (solo project). Target: ETHGlobal (Bloxchain, ENS and Uniswap prizes).
 
 Read the root `CLAUDE.md` first, then the `CLAUDE.md` of every folder you change. They apply to people and agents alike.
 
