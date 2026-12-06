@@ -22,15 +22,15 @@ import {
 } from "./AppLogos";
 
 // Built on (the move to Base). h = height in px at desktop size, tuned so they look the same size.
-// `native`: for a file with no viewBox, drawn at its own size and zoomed. Bloxchain, ENS and Uniswap have no
-// official logo file collected yet (public/partners/SOURCES.md), so they are their names, as text. x402 asks to
-// be contacted before its logo is used on a website, so it is its name, as text too.
+// `native`: for a file with no viewBox, drawn at its own size and zoomed. Bloxchain and ENS are their marks with
+// the name beside them (like Base); Uniswap's file is its horizontal logo, mark and wordmark. x402 asks to be
+// contacted before its logo is used on a website, so it is its name, as text.
 type Partner = { name: string; file?: string; h: number; label?: string; native?: [number, number] };
 export const PARTNERS: Partner[] = [
   { file: "base.svg", name: "Base", h: 30, label: "Base" },
-  { name: "Bloxchain", h: 36, label: "Bloxchain" },
-  { name: "ENS", h: 36, label: "ENS" },
-  { name: "Uniswap", h: 36, label: "Uniswap" },
+  { file: "bloxchain.svg", name: "Bloxchain", h: 30, label: "Bloxchain" },
+  { file: "ens.svg", name: "ENS", h: 34, label: "ENS" },
+  { file: "uniswap.svg", name: "Uniswap", h: 36 },
   { file: "near-ai.svg", name: "NEAR AI Cloud", h: 26 },
   { file: "lifi.svg", name: "LI.FI", h: 40 },
   { name: "x402", h: 36, label: "x402" },

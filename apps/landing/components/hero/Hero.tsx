@@ -10,7 +10,7 @@ import { PARTNERS, PartnerLogo } from "../PoweredBy";
 
 // The stack under the hero buttons (#290; the move to Base): the same partners as PoweredBy's
 // "Built on" (public/partners, or the name as text), smaller. h = logo height in px, tuned so they look the same size.
-const STACK_NAMES: Record<string, number> = { Base: 14, Bloxchain: 15, ENS: 15, "NEAR AI Cloud": 12 };
+const STACK_NAMES: Record<string, number> = { Base: 14, Bloxchain: 14, ENS: 16, "NEAR AI Cloud": 12 };
 const STACK = PARTNERS.filter((p) => p.name in STACK_NAMES).map((p) => ({ ...p, h: STACK_NAMES[p.name] }));
 
 // Layout: copy on the left over the sky, a big Mind peeking over the grass on the right.
