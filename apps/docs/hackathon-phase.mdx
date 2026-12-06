@@ -3,12 +3,12 @@ title: "Testnet phase and roadmap"
 description: "What runs on Base Sepolia today, what changes on Base mainnet, and the roadmap."
 ---
 
-HelloPie runs on **Base Sepolia** (chain id 84532), so anyone can try everything with a wallet and test tokens. **Base mainnet is not used yet**, and HelloPie's own contracts (Credits, MindRegistry) are not deployed yet on the current setup. Some features therefore stop one step short of real money on purpose.
+HelloPie runs on **Base Sepolia** (chain id 84532), so anyone can try everything with a wallet and test tokens. **Base mainnet is not used yet**, and HelloPie's own contracts (Credits, MindRegistry) are deployed on Base Sepolia only ([Contracts](/contracts)). Some features therefore stop one step short of real money on purpose.
 
 | Feature | Today (Base Sepolia) | On Base mainnet |
 |---|---|---|
 | **Payments** | Test USDC and EURC from the Mind's Bloxchain governed account, within its on-chain allowlist and the backend's daily cap | The same, with real stablecoins |
-| **Pay as you go** | Waits for the Credits contract to be redeployed; until then no reply is charged on chain | The same contract, deployed on mainnet, with real USDC |
+| **Pay as you go** | Test USDC credits in the Credits contract on Base Sepolia; replies are charged on chain in batches ([receipts](/contracts#receipts)) | The same contract, deployed on mainnet, with real USDC |
 | **EUR payouts (Uniswap)** | Quotes from QuoterV2 and swaps through SwapRouter02 on the Base Sepolia USDC/EURC 0.05% pool, after the owner approves | The same on the mainnet pool |
 | **LI.FI bridge** | Routes are quoted; nothing is sent, because Base Sepolia has no bridge contract | Sends from the account after the owner approves |
 | **Paid agent services (x402)** | Paid in test USDC through the x402.org facilitator (`eip155:84532`) | Real USDC |

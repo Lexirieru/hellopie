@@ -20,18 +20,18 @@
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg",
-    "href": "https://docs.hellopie.xyz"
+    "href": "https://hellopie-docs.vercel.app"
   },
   "favicon": "/favicon.svg",
   "navbar": {
     "links": [
       {
         "label": "Trust",
-        "href": "https://trust.hellopie.xyz"
+        "href": "https://hellopie-trust.vercel.app"
       },
       {
         "label": "Status",
-        "href": "https://status.hellopie.xyz"
+        "href": "https://hellopie-status.vercel.app"
       },
       {
         "type": "github",

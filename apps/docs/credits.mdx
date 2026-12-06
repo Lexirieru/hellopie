@@ -3,7 +3,7 @@ title: "Pay as you go"
 description: "How an owner pays for their Minds: prepaid USDC credits on Base, each reply priced at NEAR AI Cloud's model price plus a markup and settled on chain in batches, under a daily cap the owner sets."
 ---
 
-HelloPie has no subscription. The owner tops up **credits** in the [`Credits` contract](/contracts#credits-prepaid-pay-as-you-go) and each reply is paid from them, on chain. The contract is not deployed yet on the current setup (it will be redeployed to Base Sepolia); this page describes how it works ([`apps/be/src/credits.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/credits.ts)).
+HelloPie has no subscription. The owner tops up **credits** in the [`Credits` contract](/contracts#credits-prepaid-pay-as-you-go) and each reply is paid from them, on chain. The contract is deployed on Base Sepolia ([`0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc`](https://sepolia.basescan.org/address/0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc#code)), and replies have been charged on it (receipts on [Contracts](/contracts#receipts)); this page describes how it works ([`apps/be/src/credits.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/credits.ts)).
 
 ## How the price is worked out
 

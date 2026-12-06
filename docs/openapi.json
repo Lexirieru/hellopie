@@ -3,11 +3,11 @@
   "info": {
     "title": "HelloPie API",
     "version": "1.0.0",
-    "description": "The public HTTP API behind https://app.hellopie.xyz (Base Sepolia testnet). Sign in with an EVM wallet (Sign-In with Ethereum, EIP-4361: `/v1/auth/challenge`, then `/v1/auth/login`; plain wallets and smart wallets through ERC-1271 / ERC-6492) or start a try-out session with `POST /v1/auth/demo`; both set the `hf_session` cookie. Chat, approvals, attack and workflow runs stream server-sent events; every event type is described in docs/api-contract.md \u00a73. Routes under `/internal/` are for the engine on the same machine only: from anywhere else they answer `404`."
+    "description": "The public HTTP API behind https://hellopie-fe.vercel.app (Base Sepolia testnet). Sign in with an EVM wallet (Sign-In with Ethereum, EIP-4361: `/v1/auth/challenge`, then `/v1/auth/login`; plain wallets and smart wallets through ERC-1271 / ERC-6492) or start a try-out session with `POST /v1/auth/demo`; both set the `hf_session` cookie. Chat, approvals, attack and workflow runs stream server-sent events; every event type is described in docs/api-contract.md \u00a73. Routes under `/internal/` are for the engine on the same machine only: from anywhere else they answer `404`."
   },
   "servers": [
     {
-      "url": "https://api.hellopie.xyz",
+      "url": "http://api-hellopie.43-159-63-76.sslip.io",
       "description": "Hosted demo (Base Sepolia)"
     },
     {
@@ -62,7 +62,7 @@
           "System"
         ],
         "summary": "Status page data: HelloPie and every service it depends on, checked every 5 minutes",
-        "description": "Public, any origin, no cookies (`access-control-allow-origin: *`, `cache-control: public, max-age=30`). Read by status.hellopie.xyz. See docs/api-contract.md \u00a77.",
+        "description": "Public, any origin, no cookies (`access-control-allow-origin: *`, `cache-control: public, max-age=30`). Read by the status page (apps/status). See docs/api-contract.md \u00a77.",
         "security": [],
         "responses": {
           "200": {

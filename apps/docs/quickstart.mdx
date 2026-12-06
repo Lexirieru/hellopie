@@ -7,7 +7,7 @@ description: "Try HelloPie in the web app with your wallet, or drive it with cur
 
 > **Everything runs on Base Sepolia (testnet).** Sign in with any EVM browser wallet (MetaMask, Rabby, Coinbase Wallet): signing in is free and sends nothing. **Your first 5 prompts are free**; after that each reply is paid from your prepaid credits (see [Pay as you go](/credits)). There is no guest mode.
 
-1. Open **[app.hellopie.xyz](https://app.hellopie.xyz)**, **Connect wallet**, sign the message. Pick the **Payments Mind**, name it, and ask *"Is 0x036CbD53842c5426634e7929541eC2318f3dCF7e a contract or a wallet?"* See: "5 of 5 free prompts left" above the chat, then a reply that checked the address on Base (it is the USDC contract, its stablecoin balances, a Basescan link) and "4 of 5" after it. Nothing paid.
+1. Open **[hellopie-fe.vercel.app](https://hellopie-fe.vercel.app)**, **Connect wallet**, sign the message. Pick the **Payments Mind**, name it, and ask *"Is 0x036CbD53842c5426634e7929541eC2318f3dCF7e a contract or a wallet?"* See: "5 of 5 free prompts left" above the chat, then a reply that checked the address on Base (it is the USDC contract, its stablecoin balances, a Basescan link) and "4 of 5" after it. Nothing paid.
 2. Click **Verified via NEAR AI TEE gateway** under a reply, then **View proof**, then **Check it in TEE Explorer**. See: Phala's TEE Explorer opens on a report that reads VERIFIED.
 3. Make a **General Assistant** and ask *"Find an agent on the marketplace that can search the web, under $0.05 a request."* See: services from the buy marketplace with their price and ERC-8004 agent id. Hiring one needs the Mind's governed account (below).
 4. Open **Attack playground** and run a scenario. See: which layer stopped it.
@@ -16,7 +16,7 @@ description: "Try HelloPie in the web app with your wallet, or drive it with cur
 ### With your own wallet (Base Sepolia test tokens)
 
 1. **Sign in** with an EVM wallet (Sign-In with Ethereum). Get test ETH and test USDC or EURC from the [Base Sepolia faucet](https://portal.cdp.coinbase.com/products/faucet).
-2. Open **Credits** (or **Top up here** in the chat) and add $1 in USDC. See: two signatures (approve, then deposit), then your balance and daily cap read from the Credits contract. (Needs the Credits contract, which is not deployed yet on the current setup.)
+2. Open **Credits** (or **Top up here** in the chat) and add $1 in USDC. See: two signatures (approve, then deposit), then your balance and daily cap read from the Credits contract.
 3. Make a **Payments Mind** and open its **Wallet**. Set up its governed account: your wallet signs as the owner, and HelloPie's relayer broadcasts. See: the account's address, the contracts the Mind may call (USDC, EURC, Uniswap SwapRouter02, Credits) and the daily cap you set.
 4. Ask *"Send 0.10 USDC to 0x…"* (an address of yours). See: an approval card. Approve it. See: a receipt with a Basescan link. Every reply also shows up under **Credits** as a charge with its transaction.
 5. Ask for more than the daily cap and approve it. See: `limit_exceeded`, no money moved.
@@ -25,10 +25,10 @@ description: "Try HelloPie in the web app with your wallet, or drive it with cur
 
 ### Through the API
 
-The hosted backend is `https://api.hellopie.xyz`. Sign in with a wallet key (Sign-In with Ethereum); the repo's script does it with a fresh random key and saves the session cookie, and that new account gets the 5 free prompts. Replies stream as [server-sent events](https://github.com/Lexirieru/hellopie/blob/main/docs/api-contract.md#3-hellopie-events-engine--backend--browser).
+The hosted backend is `http://api-hellopie.43-159-63-76.sslip.io` (plain HTTP for now; a custom domain with HTTPS comes later). Sign in with a wallet key (Sign-In with Ethereum); the repo's script does it with a fresh random key and saves the session cookie, and that new account gets the 5 free prompts. Replies stream as [server-sent events](https://github.com/Lexirieru/hellopie/blob/main/docs/api-contract.md#3-hellopie-events-engine--backend--browser).
 
 ```sh
-B=https://api.hellopie.xyz                 # or http://localhost:4000 (see "Run locally")
+B=http://api-hellopie.43-159-63-76.sslip.io   # or http://localhost:4000 (see "Run locally")
 
 # 1. Sign in with a fresh random EVM key (from a clone of the repo). See: login 200; the cookie lands in hf.cookie
 (cd apps/be && node --import tsx scripts/login-smoke.ts $B ../../hf.cookie)

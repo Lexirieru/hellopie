@@ -3,7 +3,7 @@ title: "Status"
 description: "Where to see whether HelloPie and its providers are up, and the contract of the public GET /v1/status endpoint."
 ---
 
-**[status.hellopie.xyz](https://status.hellopie.xyz)** shows whether HelloPie and the services it runs on answer. It was built on 13 Nov 2026 after two outages from outside HelloPie's code in one night: NEAR AI Cloud embeddings hung, and a cross-chain quote service HelloPie used then timed out. It now checks the Base Sepolia services the app runs on.
+**[The status page](https://hellopie-status.vercel.app)** shows whether HelloPie and the services it runs on answer. It was built on 13 Nov 2026 after two outages from outside HelloPie's code in one night: NEAR AI Cloud embeddings hung, and a cross-chain quote service HelloPie used then timed out. It now checks the Base Sepolia services the app runs on.
 
 When a provider is down, a Mind says so plainly in the chat and points to the status page.
 
@@ -27,7 +27,7 @@ Down also means an error, a non-2xx answer, or an answer without the expected fi
 
 ## GET /v1/status
 
-`GET https://api.hellopie.xyz/v1/status`: public, any origin, no cookies, `access-control-allow-origin: *`, `cache-control: public, max-age=30`.
+`GET http://api-hellopie.43-159-63-76.sslip.io/v1/status`: public, any origin, no cookies, `access-control-allow-origin: *`, `cache-control: public, max-age=30`.
 
 ```
 { "updatedAt": ISO, "overall": "operational" | "degraded" | "down",
@@ -45,5 +45,5 @@ Down also means an error, a non-2xx answer, or an answer without the expected fi
 - Details are short and never carry keys or URLs.
 
 ```sh
-curl -s https://api.hellopie.xyz/v1/status | jq '.overall, [.services[] | {id, status}]'
+curl -s http://api-hellopie.43-159-63-76.sslip.io/v1/status | jq '.overall, [.services[] | {id, status}]'
 ```

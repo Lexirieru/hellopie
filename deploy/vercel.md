@@ -9,7 +9,7 @@ CLI: `npx vercel@68.6.0` (logged in on Axel's machine; `whoami` checked 6 Dec). 
 
 ## Before the first deploy
 
-- **Projects:** `hellopie-fe`, `hellopie-landing`, `hellopie-status`, `hellopie-trust` (created 6 Dec).
+- **Projects:** `hellopie-fe`, `hellopie-landing`, `hellopie-status`, `hellopie-trust` (created 6 Dec), `hellopie-docs` (6 Dec).
 - **`vercel link` writes a `.env.local`** (a `VERCEL_OIDC_TOKEN`) into the export. Delete it before `vercel deploy`.
 - **Changing a value:** `printf %s "$VAL" | $V env update NAME --environment production --yes`. With this CLI
   `env rm` asks for a person's confirmation (`--yes` is not enough), so do not remove and re-add.
@@ -75,9 +75,10 @@ Not tested yet: a long chat stream through Vercel's rewrite.
 
 ## apps/landing: landing page (project `hellopie-landing`)
 
-Next.js 16.4.6, static. Env (build time, public): `NEXT_PUBLIC_APP_URL` = the web app URL (its default points at the
-BNB entry's app, so it must be set); `NEXT_PUBLIC_STATUS_URL`, `NEXT_PUBLIC_TRUST_URL` and `NEXT_PUBLIC_DOCS_URL`
-(footer links; set 6 Dec to the status and Trust Center URLs and `https://github.com/Lexirieru/hellopie#readme`);
+Next.js 16.4.6, static. Env (build time, public): `NEXT_PUBLIC_APP_URL` = the web app URL (default
+`https://hellopie-fe.vercel.app`); `NEXT_PUBLIC_STATUS_URL`, `NEXT_PUBLIC_TRUST_URL` and `NEXT_PUBLIC_DOCS_URL`
+(footer links; defaults are the `hellopie-docs`, `hellopie-status` and `hellopie-trust` Vercel URLs; `NEXT_PUBLIC_DOCS_URL`
+was set on the project on 6 Dec to the README and is updated to `https://hellopie-docs.vercel.app`);
 `NEXT_PUBLIC_DEMO_VIDEO_URL` optional (no video is committed).
 
 ```sh
@@ -90,7 +91,7 @@ $V deploy --prod --cwd "$D"
 ## apps/status: status page (project `hellopie-status`)
 
 Next.js 16.4.6, rendered on the server and revalidated every 30 s. Env (server runtime, read when the page renders):
-`STATUS_API_URL` = `https://<api>/v1/status` (its default points at the BNB entry's API, so it must be set). Never set
+`STATUS_API_URL` = `https://<api>/v1/status` (default: the VPS API, `http://api-hellopie.43-159-63-76.sslip.io/v1/status`). Never set
 `STATUS_FIXTURE` on Vercel.
 
 ```sh
@@ -102,7 +103,8 @@ $V deploy --prod --cwd "$D"
 
 ## apps/trust: Trust Center (project `hellopie-trust`)
 
-Next.js 16.4.6; `prebuild` runs `scripts/build-content.mjs` (reads only `content/` in the folder). No env vars.
+Next.js 16.4.6; `prebuild` runs `scripts/build-content.mjs` (reads only `content/` in the folder). No env vars needed
+(`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_DOCS_URL`, `NEXT_PUBLIC_STATUS_URL` are optional; defaults are the Vercel URLs).
 `apps/trust/CLAUDE.md` describes a prebuilt deploy (`vercel build --prod`, then `vercel deploy --prebuilt --prod`);
 from a clean export the plain remote build is simpler:
 
@@ -112,10 +114,24 @@ $V link --yes --project hellopie-trust --cwd "$D"
 $V deploy --prod --cwd "$D"
 ```
 
-## apps/docs: not on Vercel
+## apps/docs: static export (project `hellopie-docs`)
 
-Mintlify, deployed by Mintlify's GitHub app from `main` (`apps/docs/CLAUDE.md`). Its API playground calls the
-`servers` in `docs/openapi.json`; point that at the new API origin when it exists (a change in `docs/`, not here).
+Mintlify can export the site as static files (`mint export`), served on Vercel at https://hellopie-docs.vercel.app
+(first deployed 6 Dec). The export has the pages, search and `llms.txt`; Mintlify hosting's extras (`.md` copies,
+`llms-full.txt`, `skill.md`, the MCP server) are not in it.
+
+```sh
+D=$(export_app docs)
+(cd "$D" && bunx mint@4.2.1184 export --output "$OUT/docs.zip")
+W="$OUT/docs-site"; mkdir -p "$W" && (cd "$W" && unzip -q "$OUT/docs.zip")
+rm -f "$W/serve.js" "$W/Start Docs.command" "$W/Start Docs.bat" "$W/README.md"
+printf '{"cleanUrls": true, "trailingSlash": false}\n' > "$W/vercel.json"
+$V link --yes --project hellopie-docs --cwd "$W" && rm -f "$W/.env.local"
+$V deploy --prod --cwd "$W"
+```
+
+Its API playground calls the `servers` in `docs/openapi.json` (the VPS API over plain HTTP today, so a browser on the
+HTTPS docs page may block it as mixed content).
 
 ## Custom domain later
 
