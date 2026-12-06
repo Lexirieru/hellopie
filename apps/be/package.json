@@ -1,0 +1,32 @@
+{
+  "name": "@hellopie/be",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.1"
+  },
+  "scripts": {
+    "dev": "node --env-file=.env --import tsx src/server.ts",
+    "migrate": "node --env-file=.env --import tsx src/migrate.ts",
+    "test": "node --env-file-if-exists=.env --import tsx --test --test-concurrency=1 test/*.test.ts",
+    "test:unit": "node --import tsx --test test/crypto.test.ts test/sse.test.ts test/telegram-format.test.ts test/approvals.test.ts test/status-math.test.ts test/batch-gas.test.ts",
+    "load": "node --env-file-if-exists=.env --import tsx load/api.ts",
+    "load:payments": "node --env-file-if-exists=.env --import tsx load/payments.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bloxchain/contracts": "2.0.0",
+    "@bloxchain/sdk": "2.0.2",
+    "ox": "0.14.20",
+    "pg": "8.23.1",
+    "viem": "2.58.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "bun@1.3.9"
+}
