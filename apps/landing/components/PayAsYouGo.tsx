@@ -7,14 +7,14 @@ import { I, Icon } from "./Sections";
 // do with money on Base. Every number here is in the code or on chain: the price is the engine's token count
 // times NEAR AI Cloud's live price per model plus CREDIT_MARKUP_PERCENT (10 by default, apps/be/src/config.ts),
 // rounded up to a micro-USD (apps/be/src/credits.ts); $2 per charge and a $20 default daily cap are the Credits
-// contract's limits (sc/README.md; not deployed yet on the current setup, so there is no live charge to show). Same reveal
+// contract's limits (sc/README.md; deployed on Base Sepolia, charges in docs/proofs.md). Same reveal
 // as the demo: the heading slides up word by word, the rest rises in. Reduced motion: no motion (globals.css).
 
 const TITLE = "Pay for what your Mind uses";
 
 const STEPS: [string, string][] = [
   ["Top up credits", "Send USDC to the Credits contract on Base, from your wallet or your Mind's. Withdraw what you don't use at any time."],
-  ["Each reply is metered", "Tokens in and out, times NEAR AI Cloud's price for that model, plus a 10% markup. The charge is made on chain, once per reply."],
+  ["Each reply is metered", "Tokens in and out, times NEAR AI Cloud's price for that model, plus a 10% markup. Charges are settled on chain in batches."],
   ["Capped on chain", "No charge can be over $2, and your account never spends more than its daily cap: $20 unless you set your own."],
 ];
 

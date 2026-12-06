@@ -12,7 +12,7 @@ const LINKS = [
 ];
 
 // The web app (decided 9 Nov, #125). NEXT_PUBLIC_APP_URL overrides it, e.g. for a local app.
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.hellopie.xyz";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://hellopie-fe.vercel.app";
 
 // Past this many pixels of scroll the bar turns into the pill.
 const SCROLL_THRESHOLD = 24;

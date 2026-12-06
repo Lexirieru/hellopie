@@ -13,7 +13,7 @@ const DESCRIPTION =
   "An AI helper that pays for you from an account you own. You decide what it may do and how much, and it can't change your limits.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://hellopie.xyz"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://hellopie-landing.vercel.app"),
   title: "HelloPie",
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: "HelloPie", url: "/", title: "HelloPie", description: DESCRIPTION },

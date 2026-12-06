@@ -4,13 +4,13 @@ import { Logo } from "./Logo";
 // was cut out of the image, so the hills rise straight from the page. Desktop: the logo, a line and
 // the links sit on the grass in white. Phones: they sit on the page above the meadow.
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.hellopie.xyz";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://hellopie-fe.vercel.app";
 const REPO = "https://github.com/Lexirieru/hellopie";
-// docs., status. and trust.hellopie.xyz have no DNS yet, so these come from env (e.g. the Vercel
-// deployments) and fall back to the matching part of the repo.
-const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL || `${REPO}#try-it`;
-const STATUS_URL = process.env.NEXT_PUBLIC_STATUS_URL || `${REPO}#status`;
-const TRUST_URL = process.env.NEXT_PUBLIC_TRUST_URL || `${REPO}/tree/main/docs/security`;
+// Docs, Status and Trust come from env, so a custom domain later is a config change; unset, they are
+// today's Vercel deployments of apps/docs, apps/status and apps/trust.
+const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL || "https://hellopie-docs.vercel.app";
+const STATUS_URL = process.env.NEXT_PUBLIC_STATUS_URL || "https://hellopie-status.vercel.app";
+const TRUST_URL = process.env.NEXT_PUBLIC_TRUST_URL || "https://hellopie-trust.vercel.app";
 
 const COLUMNS: [string, [string, string][]][] = [
   ["Product", [["Open app", APP_URL], ["Minds", "#minds"], ["How it works", "#how-it-works"], ["Safety", "#safety"], ["Mind Graph", "#skills"], ["Pricing", "#pricing"]]],

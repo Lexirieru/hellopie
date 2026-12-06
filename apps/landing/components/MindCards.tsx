@@ -8,7 +8,7 @@ import { Logo } from "./Logo";
 // its character into a second, livelier pose. The Choose button opens the app's "Choose a Mind" screen with
 // that template picked (`/minds/new?template=<id>`); a visitor who isn't signed in keeps the pick through sign-in.
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.hellopie.xyz";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://hellopie-fe.vercel.app";
 
 const MINDS = [
   { id: "general-assistant", name: "General Assistant", role: "Plans your day", meta: "6 starter skills", tint: "#E3ECFB" },
