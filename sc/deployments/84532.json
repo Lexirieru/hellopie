@@ -1,0 +1,23 @@
+{
+  "admin": "0x56A2950ddE6B1040d1DCC4b4C4Fc314Bd56eFB0E",
+  "biller": "0x5254B868Bc9fF31D4139fB26E1870234161A88C3",
+  "chainId": 84532,
+  "creditTokens": [
+    "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+  ],
+  "credits": "0xF0FC5a7a6801C6eBDBC23793a32B0fF5dd9e89dc",
+  "creditsImpl": "0xEDa0B8A55CFA65f14E7B706e24020593DDD59E69",
+  "mindRegistry": "0x9624b519b7feFa60e64e70918E8AeB7B7d2238aB",
+  "mindRegistryImpl": "0x27BE0f674f69D1C056F149eCee2bb9D0e4E131a4",
+  "treasury": "0x56A2950ddE6B1040d1DCC4b4C4Fc314Bd56eFB0E",
+  "deployedAt": "2026-12-06",
+  "deployBlock": 67909927,
+  "txs": {
+    "mindRegistryImpl": "0x95810acfd63b84b6b2c67206a13585f019317ccd8ce694c87db9ec4adbc4e860",
+    "mindRegistryProxy": "0x19dc871e735b991068191fa6840058a7b2eb6f9a8f5bdd8600d82cf4095e2178",
+    "creditsImpl": "0x6b01c5b07f420c080ba10d8185387d0a02760508528bd3d3ad164c21741f2cf2",
+    "creditsProxy": "0x46c1732fc6e5345838ae5dcd56d8119d894300e58129007a913b943ab464bcb4",
+    "creditsSetTokenUSDC": "0x9b4b2a7fb3702527bcedbd7322f1529fa1b3bc7f9c33260ee0b2bdeebf19df00",
+    "mindRegistrySetPriceTokenUSDC": "0x1112fc6755b55fbcc9062ac166e03d909bb89d7045ad7bbf3afce25f69f50dc0"
+  }
+}
