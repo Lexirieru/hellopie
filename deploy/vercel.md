@@ -122,6 +122,10 @@ Mintlify can export the site as static files (`mint export`), served on Vercel a
 
 ```sh
 D=$(export_app docs)
+# The export fetched a stale copy of the remote OpenAPI spec on 6 Dec, so build the Endpoints tab from the
+# committed file instead (export copy only; docs.json in the repo keeps the GitHub URL for Mintlify hosting).
+git show HEAD:docs/openapi.json > "$D/openapi.json"
+sed -i '' 's#"openapi": "https://raw.githubusercontent.com/Lexirieru/hellopie/main/docs/openapi.json"#"openapi": "/openapi.json"#' "$D/docs.json"
 (cd "$D" && bunx mint@4.2.1184 export --output "$OUT/docs.zip")
 W="$OUT/docs-site"; mkdir -p "$W" && (cd "$W" && unzip -q "$OUT/docs.zip")
 rm -f "$W/serve.js" "$W/Start Docs.command" "$W/Start Docs.bat" "$W/README.md"
