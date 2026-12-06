@@ -1,0 +1,40 @@
+---
+title: "Receipts and smart contracts"
+description: "HelloPie's contracts (to be redeployed on Base Sepolia), how they work, and where their receipts will be listed."
+---
+
+Everything below is planned for **Base Sepolia** (chain id 84532). **HelloPie's contracts are not deployed yet on the current setup**: they will be redeployed, and this page will list the addresses and receipts once they are. Base mainnet is not used yet.
+
+## Contracts
+
+Solidity 0.8.28, Foundry, OpenZeppelin 5.7 upgradeable. Both are UUPS proxies with ERC-7201 namespaced storage; every deploy and upgrade goes through `openzeppelin-foundry-upgrades`, which checks upgrade safety and storage layout first, and every deployed contract is source verified on Basescan. Source: [`sc/`](https://github.com/Lexirieru/hellopie/tree/main/sc); deploy records go in [`sc/deployments/`](https://github.com/Lexirieru/hellopie/tree/main/sc/deployments).
+
+| Contract | Proxy | Implementation |
+|---|---|---|
+| `Credits` | To be redeployed | To be redeployed |
+| `MindRegistry` | To be redeployed | To be redeployed |
+
+- Accepted top-up token: USDC `0x036CbD53842c5426634e7929541eC2318f3dCF7e` on Base Sepolia (6 decimals).
+- The Mind's governed account may call `Credits.deposit` (it is on the `HELLOPIE_MIND` role's allowlist), so a Mind can top up its owner's credits after approval.
+
+### Credits: prepaid pay as you go
+
+Credits are micro-USD (1,000,000 = 1 dollar). How the app uses it: [Pay as you go](/credits).
+
+| Function | Who | Rule |
+|---|---|---|
+| `deposit(token, amount, account)` | Anyone, after an `approve` | Only accepted dollar stablecoins |
+| `charge(account, credits, ref)`, `chargeBatch` | The biller only | Fails over the balance (`InsufficientCredits`), over the account's daily cap (`DailyCapExceeded`; $20 a day by default), over the per-call cap (`ChargeTooLarge`; $2), or on a `ref` already used (`RefUsed`). Paused with the contract |
+| `creditExternal(account, token, amount, ref)` | The biller only | For a top-up paid over x402: only if the contract holds that many tokens it has not accounted for (`UnbackedCredit`), each `ref` once |
+| `setDailyCap(cap)` | The account itself | Its own daily cap (0 = the default) |
+| `withdraw(token, credits, to)` | The account itself | Pays unused credits back in any token the contract holds a reserve of. **Works while paused**, so funds are never locked |
+
+Invariant, fuzz-tested in `sc/test/Credits.t.sol`: for each token, the reserve equals its share of all credits plus revenue, and the contract's token balance is at least the reserve.
+
+### MindRegistry
+
+Mind, owner, wallet and skills, plus the Mind's ERC-8004 agent id (the contract's second identity field is not used on the current setup); a priced skill is paid in an allowlisted stablecoin from the owner to the publisher on `equipSkill`. It holds no funds. It is not deployed yet on the current setup, and the app does not call it: Minds, wallets and identities are kept by the backend today.
+
+## Receipts
+
+None yet on the current setup. Receipts (charges, top-ups) will be listed here with their Basescan links once the contracts are redeployed.

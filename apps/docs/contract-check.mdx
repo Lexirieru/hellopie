@@ -1,0 +1,18 @@
+---
+title: "Contract check before paying"
+description: "How the Recipient guard skill looks up a 0x address on Base before paying and asks the owner instead of showing an approval card when it is a contract."
+---
+
+**Skill:** Recipient guard (`recipient-guard`), in the Payments Mind template. **Tool:** `check_address`.
+
+Before paying, the Mind looks up the recipient on the chain (`check_address`: whether the address has contract code, its native and stablecoin balances, and an explorer link). If the address is a smart contract, it warns: it is a contract, not a person's wallet, and stablecoins sent to it by a plain transfer may be stuck. It pays only if the owner confirms that is what they want.
+
+## Try it
+
+With a Payments Mind and a connected wallet, ask it to pay 0.01 USDC to a token contract, for example the EURC contract on Base Sepolia, `0x808456652fdb597867f38412077A9182bf77359F`. See: a warning that it is a smart contract, and a question. No approval card.
+
+## Other checks in the same skill
+
+Recipient guard answers allow, warn or block with the reason: where the address came from, lookalikes of addresses the owner already pays, first payments, and contracts.
+
+These checks are advice from the model. The hard stops are the owner's approval, the backend's daily cap and the governed account's on-chain allowlist. See [Wallet, limits and approvals](/wallet-and-approvals).

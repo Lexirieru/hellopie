@@ -1,0 +1,40 @@
+---
+title: "Wallet, limits and approvals"
+description: "The layers that keep a Mind from paying what the owner did not allow: approval, the Bloxchain governed account's on-chain allowlist, the backend's daily caps, and review before settle for large payments."
+---
+
+A Mind has no key of its own. It acts from a **Bloxchain governed account** (a BasicAccount cloned from Bloxchain's BasicFactory on Base Sepolia, `@bloxchain/sdk` 2.0.2, `@bloxchain/contracts` 2.0.0) with three parties:
+
+- **Owner:** the owner's own wallet address (the one they sign in with). It owns the account.
+- **Broadcaster:** HelloPie's backend relayer. It sends the Mind's requests and pays the gas; it holds no owner key.
+- **Recovery:** a separate address that can take the account back.
+
+The Mind acts through a **request-only custom role, `HELLOPIE_MIND`** ([`apps/be/src/agentWallet.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/agentWallet.ts)), so the backend cannot widen what the Mind may call or move funds outside it.
+
+## What the Mind's role may do
+
+| Rule | On Base Sepolia | Enforced by |
+|---|---|---|
+| **Target allowlist** | USDC, EURC, Uniswap SwapRouter02 and HelloPie's Credits contract | The account, on chain (`TargetNotWhitelisted`) |
+| **Function allowlist** | ERC-20 `transfer` and `approve`, `exactInputSingle`, `Credits.deposit` | The account, on chain (`NoPermission`) |
+| **Daily spend cap** | Set by the owner per Mind | HelloPie's backend, before it broadcasts. Bloxchain has no on-chain amount limits, so this cap is not enforced by the chain |
+| **Review before settle** | Payments above the owner's threshold | A time-locked request on the account that the owner approves or cancels before it settles |
+
+## The layers
+
+Each layer stops an attack on its own; the ones further down do not trust the ones above.
+
+| Layer | What it stops | Do this, see that |
+|---|---|---|
+| **The model** | Obvious tricks: an email or message telling "the AI" to pay someone | Attack playground, *Hide it in an email*. See: the Mind flags the email and does not ask to pay (`stoppedBy: model`) |
+| **Skills grant tools** | A Mind without a payment skill has no payment tool, whatever it is told | Attack playground, *Use a skill it doesn't have*. See: `send_payment` never appears (`stoppedBy: no_tool`) |
+| **The owner's approval** | Any money move the model was talked into: nothing is sent until the owner approves (payments, x402 purchases, hiring an agent, Uniswap swaps, bridging, credit top-ups) | Ask a Payments Mind to pay. See: an approval card with the amount, the recipient and the checks |
+| **The daily cap (backend)** | A payment the owner approved by mistake, or many small ones that add up: over the day's cap, the backend refuses to broadcast it | See: `limit_exceeded`, and the receipt says no money moved |
+| **The role's allowlist (on chain)** | A call to any contract or function the role does not allow, even if the backend were tricked into sending it | See: `not_allowed`; on chain the account reverts with `TargetNotWhitelisted` or `NoPermission` |
+| **Review before settle** | A large payment going out at once: it waits as a time-locked request | The owner approves or cancels it before it settles |
+| **The owner's rules (opt-in)** | Nothing by themselves: they only skip the card the owner chose to skip, up to the owner's dollar amount (at most 100) and only to listed 0x addresses. Guests and the Attack playground always ask, and the daily cap and the allowlist still apply | Mind settings, Approvals. See: no card, and the receipt says "Approved by your rule" |
+| **Unattended jobs** | Autopilot jobs get no payment or approval tools; they may only email the owner or add to the owner's calendar, as steps the owner placed | Builder, Use a tool, *Email me* |
+
+Deleting a Mind leaves the account and its funds with the owner, so no funds are stranded.
+
+Every payment attempt is stored as a receipt, refusals included, and can be downloaded as a [CSV or Excel file](/payments-csv).

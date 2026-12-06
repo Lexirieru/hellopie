@@ -1,0 +1,46 @@
+---
+title: "Introduction"
+description: "HelloPie gives a person a Mind, an AI agent with a persona, memory and skills that acts from a governed account its owner owns on Base, under limits the model cannot change."
+---
+
+A **Mind** reads your email, works in your apps and pays your bills, but **every limit that matters sits outside the model**: the owner approves each money move, and the Mind acts from a Bloxchain governed account the owner owns, through a role that may only call whitelisted contracts and functions, enforced on chain. Every reply comes from a NEAR AI Cloud private TEE model with a proof you can check yourself, and is paid as you go from prepaid credits in USDC.
+
+Built for ETHGlobal. Everything runs on **Base Sepolia** (testnet); Base mainnet is not used yet.
+
+## Live now
+
+| | |
+|---|---|
+| Web app (connect a wallet; the first 5 prompts are free) | [app.hellopie.xyz](https://app.hellopie.xyz) |
+| Landing page | [hellopie.xyz](https://hellopie.xyz) |
+| API (Base Sepolia) | [api.hellopie.xyz/v1/health](https://api.hellopie.xyz/v1/health), active chain at [/v1/chain](https://api.hellopie.xyz/v1/chain) |
+| Status, checked every 5 minutes | [status.hellopie.xyz](https://status.hellopie.xyz) |
+| Docs (this site; `llms.txt` and an MCP server for agents) | [docs.hellopie.xyz](https://docs.hellopie.xyz) |
+| Trust Center, each claim linked to its proof | [trust.hellopie.xyz](https://trust.hellopie.xyz) |
+| Credits and MindRegistry contracts | Not deployed yet on the current setup; to be redeployed to Base Sepolia (see [Contracts](/contracts)) |
+| OpenAPI spec | [openapi.json](https://github.com/Lexirieru/hellopie/blob/main/docs/openapi.json), rendered in the Endpoints tab (see the [API reference](/api-reference)) |
+| Repository | [github.com/Lexirieru/hellopie](https://github.com/Lexirieru/hellopie) |
+| X | [@hellopieai](https://x.com/hellopieai) |
+
+## The problem
+
+An AI assistant that can pay is one prompt injection away from paying the wrong person. A rule written in the system prompt ("never send more than X") is advice to the model, not a limit: a malicious email, calendar invite or web page can talk the model out of it. And an AI that reads your private email should not leak it to the infrastructure it runs on.
+
+HelloPie's answer is to **take the limits out of the model** and **make the model's work verifiable**:
+
+1. **Every money move asks the owner,** in the app or in Telegram, unless the owner turned on a rule for small payments to listed addresses. Without an approval or a rule, the payment tool cannot run.
+2. **The account enforces what the Mind may call.** Each Mind has a [Bloxchain](https://bloxchain.app) governed account. The owner's wallet owns it, HelloPie's relayer only broadcasts (and pays gas), and the Mind acts through a request-only role that may only call USDC, EURC, Uniswap SwapRouter02 and the Credits contract, with whitelisted functions. Anything else is rejected on chain. The backend never holds the owner key, so it cannot widen the allowlist.
+3. **Daily caps and review before settle.** Bloxchain has no on-chain amount limits, so HelloPie's backend checks the owner's daily cap before it broadcasts. Large payments are time-locked requests the owner approves or cancels before they settle.
+4. **Private, verifiable inference.** Every model call runs on NEAR AI Cloud inside a TEE. HelloPie checks each reply's signature against the hardware attestation before it shows the "Verified" badge, keeps that proof, and lets anyone open it on Phala's TEE Attestation Explorer.
+5. **Pay as you go.** Each reply is priced at NEAR AI Cloud's per-model token price plus a markup and settled on chain in batches, from credits the owner topped up in USDC, under a daily cap the owner sets. Unused credits can be withdrawn at any time.
+
+## Where to go next
+
+- [Quickstart](/quickstart): try it in two minutes with your wallet, or drive it with curl.
+- [Minds and templates](/minds), [Skills and tools](/skills), [Wallet, limits and approvals](/wallet-and-approvals), [Pay as you go](/credits), [Agent identity](/identity): the core ideas.
+- [API reference](/api-reference): every route, from the OpenAPI spec.
+- [Trust Center](https://trust.hellopie.xyz): what protects your data and funds, each claim with a link you can check.
+
+## For AI agents
+
+This site is readable by machines: [/llms.txt](https://docs.hellopie.xyz/llms.txt) lists every page, [/llms-full.txt](https://docs.hellopie.xyz/llms-full.txt) has them all in one file, any page is available as Markdown by adding `.md` to its path, [/skill.md](https://docs.hellopie.xyz/skill.md) describes what an agent can do with HelloPie, and a search MCP server answers at [/mcp](https://docs.hellopie.xyz/mcp). The site is hosted on Mintlify, which generates all four from these pages.

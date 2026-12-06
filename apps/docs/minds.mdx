@@ -1,0 +1,35 @@
+---
+title: "Minds and templates"
+description: "What a Mind is, the three templates it starts from, and what the owner can change afterwards."
+---
+
+A **Mind** is one AI agent with one job. It has a name and a voice (its persona), a memory of its owner, the skills it has equipped and, when it needs to pay, a Bloxchain governed account its owner owns. One owner can have several Minds.
+
+## Templates
+
+A Mind starts from a template. The template picks its starting skills; the owner can equip or remove skills afterwards on the Skills page.
+
+| Template | `templateId` | Starting skills |
+|---|---|---|
+| **General Assistant** | `general-assistant` | Daily planner, Calendar conflicts, Health journal, Redact before send, Hire an agent, Credits |
+| **Payments Mind** | `payments-mind` | Payments, Daily planner, Recipient guard, Split bill, Treasury report, Spending audit, Local currency payouts, Wallet session advisor, Credits |
+| **Email Manager** | `email-manager` | Email triage, Daily planner, Phishing check, Follow-ups, Subscriptions & bills, Confidential reader, Calendar conflicts, Credits |
+
+Templates live in `engine/templates/*.json`. All three use the model `z-ai/glm-5.3-flash` on NEAR AI Cloud by default ([The agent](/agent) lists the models).
+
+## What the owner controls
+
+- **Persona:** the name and the "soul" (how it talks). Changing either starts a fresh memory, so a renamed Mind does not carry the old persona's notes.
+- **Skills:** which playbooks and tools it has. See [Skills and tools](/skills).
+- **Memory:** read, edit or clear what it remembers, and switch off memory or the search of past chats. See [Privacy](/privacy).
+- **Wallet:** the governed account it acts from (the contracts and functions its role may call, and the daily cap the backend enforces). See [Wallet, limits and approvals](/wallet-and-approvals).
+- **Approvals:** optional rules that skip the card for small payments to listed 0x addresses, or for chosen actions.
+- **Identity:** an ERC-8004 agent id and an ENS subname such as `payments.alice.hellopie.eth`. See [Agent identity](/identity).
+
+## On chain
+
+The **MindRegistry** contract on Base Sepolia can record a Mind, its owner, its wallet address, its skills and its agent ids. It holds no money. It is deployed and verified, but the app does not write to it yet. See [Receipts and smart contracts](/contracts).
+
+## Through the API
+
+`GET /v1/templates` lists the templates; `POST /v1/minds` with `{ "templateId": "payments-mind", "name": "Penny" }` creates a Mind. See the [Quickstart](/quickstart) and the [API reference](/api-reference).

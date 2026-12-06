@@ -1,0 +1,49 @@
+---
+title: "Status"
+description: "Where to see whether HelloPie and its providers are up, and the contract of the public GET /v1/status endpoint."
+---
+
+**[status.hellopie.xyz](https://status.hellopie.xyz)** shows whether HelloPie and the services it runs on answer. It was built on 13 Nov 2026 after two outages from outside HelloPie's code in one night: NEAR AI Cloud embeddings hung, and a cross-chain quote service HelloPie used then timed out. It now checks the Base Sepolia services the app runs on.
+
+When a provider is down, a Mind says so plainly in the chat and points to the status page.
+
+## What is checked
+
+Every 5 minutes the backend checks 8 services in parallel and keeps 8 days of results:
+
+| Service id | Group | Check | Slow over | Down after |
+|---|---|---|---|---|
+| `hellopie-api` | HelloPie | Postgres `select 1` | 1 s | 5 s |
+| `hellopie-engine` | HelloPie | engine `/v1/health` | 2 s | 10 s |
+| `nearai-chat` | AI | a chat completion on NEAR AI Cloud (private TEE), from the engine | 10 s | 30 s |
+| `nearai-embeddings` | AI | an embedding on NEAR AI Cloud, from the engine | 5 s | 15 s |
+| `base-rpc` | Base | `eth_blockNumber` on the chain's RPC | 3 s | 10 s |
+| `x402-facilitator` | Base | `GET {facilitator}/supported` | 5 s | 10 s |
+| `uniswap-quote` | Base | a QuoterV2 USDC to EURC quote (an `eth_call`, moves nothing) | 10 s | 20 s |
+| `ens-sepolia` | Partners | `eth_blockNumber` on the Ethereum Sepolia RPC (ENS names live there) | 5 s | 10 s |
+| `tee-explorer` | Partners | `HEAD proof.t16z.com` | 5 s | 15 s |
+
+Down also means an error, a non-2xx answer, or an answer without the expected field. If the engine does not answer, nothing is stored for NEAR AI Cloud that round; it is not guessed.
+
+## GET /v1/status
+
+`GET https://api.hellopie.xyz/v1/status`: public, any origin, no cookies, `access-control-allow-origin: *`, `cache-control: public, max-age=30`.
+
+```
+{ "updatedAt": ISO, "overall": "operational" | "degraded" | "down",
+  "services": [{ "id", "name", "group": "HelloPie" | "AI" | "Base" | "Partners",
+    "status": "operational" | "degraded" | "down" | "unknown", "latencyMs": number | null, "checkedAt": ISO | null,
+    "detail": string | null, "impact": string, "uptime24h": number | null, "uptime7d": number | null,
+    "history": [{ "start": ISO, "status": "operational" | "degraded" | "down" | "none", "checks": number, "bad": number, "detail": string | null }] }],
+  "incidents": [{ "service", "name", "status": "down" | "degraded", "start": ISO, "end": ISO | null, "minutes": number, "detail": string | null }] }
+```
+
+- `status` is the latest check, or `unknown` when it is older than 15 minutes.
+- `overall` is `down` when a HelloPie service is down, `degraded` when anything else is down or degraded. Uptime counts degraded as up.
+- `history` is 48 half-hour buckets ending with the current one, oldest first: the worst check in each.
+- `incidents` (newest first, at most 100): consecutive non-operational checks of one service; one good check ends it. `end` is `null` while ongoing.
+- Details are short and never carry keys or URLs.
+
+```sh
+curl -s https://api.hellopie.xyz/v1/status | jq '.overall, [.services[] | {id, status}]'
+```

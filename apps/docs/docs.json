@@ -1,0 +1,120 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "HelloPie",
+  "description": "Documentation for HelloPie: AI agents on Base whose money rules sit outside the model.",
+  "colors": {
+    "primary": "#3E5C00",
+    "light": "#D8F04A",
+    "dark": "#3E5C00"
+  },
+  "background": {
+    "color": {
+      "light": "#F3F2EE",
+      "dark": "#11110F"
+    }
+  },
+  "fonts": {
+    "family": "Geist"
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "https://docs.hellopie.xyz"
+  },
+  "favicon": "/favicon.svg",
+  "navbar": {
+    "links": [
+      {
+        "label": "Trust",
+        "href": "https://trust.hellopie.xyz"
+      },
+      {
+        "label": "Status",
+        "href": "https://status.hellopie.xyz"
+      },
+      {
+        "type": "github",
+        "href": "https://github.com/Lexirieru/hellopie"
+      }
+    ]
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "index",
+              "quickstart",
+              "how-it-works",
+              "tech-stack"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "minds",
+              "skills",
+              "wallet-and-approvals",
+              "credits",
+              "identity",
+              "verified-replies",
+              "privacy",
+              "security",
+              "autopilot",
+              "telegram",
+              "connections",
+              "agent"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "tracks",
+              "agent-market",
+              "contract-check",
+              "payments-csv"
+            ]
+          },
+          {
+            "group": "API",
+            "pages": [
+              "api-reference",
+              "api",
+              "events",
+              "errors",
+              "status"
+            ]
+          },
+          {
+            "group": "Smart contracts",
+            "pages": [
+              "contracts"
+            ]
+          },
+          {
+            "group": "More",
+            "pages": [
+              "run-locally",
+              "connectors",
+              "hackathon-phase"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Endpoints",
+        "openapi": "https://raw.githubusercontent.com/Lexirieru/hellopie/main/docs/openapi.json"
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "x": "https://x.com/hellopieai",
+      "github": "https://github.com/Lexirieru/hellopie"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+---
+title: "Testnet phase and roadmap"
+description: "What runs on Base Sepolia today, what changes on Base mainnet, and the roadmap."
+---
+
+HelloPie runs on **Base Sepolia** (chain id 84532), so anyone can try everything with a wallet and test tokens. **Base mainnet is not used yet**, and HelloPie's own contracts (Credits, MindRegistry) are not deployed yet on the current setup. Some features therefore stop one step short of real money on purpose.
+
+| Feature | Today (Base Sepolia) | On Base mainnet |
+|---|---|---|
+| **Payments** | Test USDC and EURC from the Mind's Bloxchain governed account, within its on-chain allowlist and the backend's daily cap | The same, with real stablecoins |
+| **Pay as you go** | Waits for the Credits contract to be redeployed; until then no reply is charged on chain | The same contract, deployed on mainnet, with real USDC |
+| **EUR payouts (Uniswap)** | Quotes from QuoterV2 and swaps through SwapRouter02 on the Base Sepolia USDC/EURC 0.05% pool, after the owner approves | The same on the mainnet pool |
+| **LI.FI bridge** | Routes are quoted; nothing is sent, because Base Sepolia has no bridge contract | Sends from the account after the owner approves |
+| **Paid agent services (x402)** | Paid in test USDC through the x402.org facilitator (`eip155:84532`) | Real USDC |
+| **ENS names** | Subnames on Ethereum Sepolia | Subnames on Ethereum mainnet |
+| **Sign-in** | Wallet only (Sign-In with Ethereum). Every account gets 5 free prompts, then pays as it goes from credits. No guest mode | The same |
+| **Usage limits** | Every account gets 60 runs an hour and 300 a day, all users together share a daily total, and an Autopilot job runs at most every 15 minutes (5 jobs on per Mind, 100 scheduled runs a day). Over a limit the API answers `429` | Credits and each owner's daily cap bound usage |
+
+Also stated plainly:
+- **App accounts:** Gmail, Google Calendar and Meet, Sheets, Drive, Docs and Notion were used by the team with real accounts. Some write tools were tested only against a stand-in for Composio. Zoom, Outlook and Slack are wired but not yet tried with a real account.
+- **Model behaviour varies.** The model sometimes declines a payment it could have put on a card. The approval, the account's allowlist and the backend's caps, not the model, are what guarantee the outcome.
+- **Daily caps are off chain.** Bloxchain has no on-chain amount limits, so the daily cap is enforced by HelloPie's backend before it broadcasts. The contract and function allowlist is enforced on chain.
+
+## Next
+
+- **Redeploy the contracts.** Deploy `Credits` and `MindRegistry` on Base Sepolia, then Base mainnet; every backend transaction must carry the ERC-8021 attribution tag (the backend refuses to send untagged ones).
+- **More chains.** `chains/chains.json` already drives the backend, the engine and the web app; another EVM chain needs an entry and a deploy.
+- **MindRegistry in the app.** The app does not call it yet.
+- **More Mind templates** beyond the three today, each starting with the skills for its job.
+- **Images and voice.** Owners send their Mind a photo or a voice message, and the Mind acts on it with the same approvals and limits.

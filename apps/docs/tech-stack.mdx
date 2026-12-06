@@ -1,0 +1,47 @@
+---
+title: "Tech stack"
+description: "What is used where: Base, Bloxchain, ERC-8004, ENS, Uniswap, x402, LI.FI, NEAR AI Cloud, Mastra and the rest."
+---
+
+## What is used where
+
+<div className="hn-tech">
+
+| Technology | Where in the repo | What it does in HelloPie |
+|---|---|---|
+| <span className="hn-logo-space" /> **Base** (Base Sepolia testnet; mainnet not used yet) | `chains/chains.json`, `apps/be/src/chain.ts`, `sc/` | The network: stablecoin payments, the Credits and MindRegistry contracts, the ERC-8021 attribution tag on every transaction the backend sends. `chains/chains.json` drives everything, so another EVM chain only needs an entry and a deploy |
+| <span className="hn-logo-space" /> **Solidity, Foundry, OpenZeppelin 5.7** (UUPS proxies) | `sc/` | `Credits` (prepaid pay-as-you-go balance) and `MindRegistry` (Mind, owner, wallet, skills, agent ids), unit and fuzz tests, verified on Basescan when deployed (not deployed yet on the current setup) |
+| <span className="hn-logo-space" /> **Sign-In with Ethereum** (EIP-4361) via **viem** and **wagmi** | `apps/be/src/auth.ts`, `apps/fe` | The owner signs in with an EVM wallet; smart-wallet signatures are checked through ERC-1271 / ERC-6492 |
+| <span className="hn-logo-space" /> **Bloxchain** governed accounts (`@bloxchain/sdk` 2.0.2, `@bloxchain/contracts` 2.0.0) | `apps/be/src/agentWallet.ts`, `apps/be/src/wallets.ts`, `apps/fe` | Each Mind's account, a BasicAccount cloned from Bloxchain's BasicFactory: the owner's address owns it, HelloPie's relayer broadcasts, a recovery address can take it back. The Mind's request-only role may only call whitelisted targets and functions, enforced on chain; daily caps are enforced by the backend (Bloxchain has no on-chain amount limits) |
+| <span className="hn-logo-space" /> **ERC-8004** identity registry | `apps/be/src/identity.ts` | Each Mind's agent identity, held by its governed account or the owner; the backend records an id only after reading its holder on chain |
+| <span className="hn-logo-space" /> **ENS** (Ethereum Sepolia) | `apps/be/src/ens.ts`, `apps/be/src/identity.ts` | A subname per Mind, for example `payments.alice.hellopie.eth`, whose text records hold its MCP endpoint, its ERC-8004 id and the governed account it operates |
+| <span className="hn-logo-space" /> **x402** | `apps/be/src/agentTools.ts`, `engine/src/chainTools.ts` | Pay for one HTTP request in USDC from the Mind's account, after the owner approves (facilitator `x402.org/facilitator`, `eip155:84532`); HelloPie also sells a Uniswap USDC/EURC quote at `POST /v1/x402/fx-quote` (`apps/be/src/x402Sell.ts`) |
+| <span className="hn-logo-space" /> **buy** agent marketplace | `engine/src/chainTools.ts`, skill `agent-market` | Services other AI agents sell, each tied to an ERC-8004 agent, hired per request over x402 |
+| <span className="hn-logo-space" /> **Uniswap v3** | `apps/be/src/uniswap.ts`, skill `fx-corridors` | USDC to EURC on the Base Sepolia USDC/EURC 0.05% pool: quotes from QuoterV2, swaps through SwapRouter02 from the Mind's account after the owner approves (EUR payouts to a European supplier) |
+| <span className="hn-logo-space" /> **LI.FI** | `apps/be/src/agentTools.ts`, skill `bridge` | Routes to move a stablecoin to another chain; quotes on testnet; sending only on chains that have the bridge contract |
+| <img src="/images/brands/near-ai.svg" alt="" className="hn-logo hn-word hn-on-light" noZoom /><img src="/images/brands/near-ai-black.svg" alt="" className="hn-logo hn-word hn-on-dark hn-invert" noZoom /> **NEAR AI Cloud** | `engine/src/models.ts`, `engine/src/verify.ts`, `engine/src/titles.ts` | Runs every model call on private TEE models; HelloPie checks each reply's signature against the attestation before the Verified badge, keeps the proof, and prices each reply from NEAR AI Cloud's per-model token price |
+| <span className="hn-logo-space" /> **Phala TEE Attestation Explorer** | `apps/be/src/teeExplorer.ts` | Checks the Intel TDX quote behind a reply; the app opens its VERIFIED report |
+| <img src="/images/brands/mastra.svg" alt="" className="hn-logo hn-word hn-on-light" noZoom /><img src="/images/brands/mastra-white.svg" alt="" className="hn-logo hn-word hn-on-dark" noZoom /> **Mastra** 1.81 | `engine/` | The agent: one generic Mind agent, tools, approvals (`requireApproval`, per-call rules, `beforeApproval`), memory, context limits, dynamic workflows for the Builder, workflow schedules for Autopilot |
+| <img src="/images/brands/zai.svg" alt="" className="hn-logo hn-mark" noZoom /> **GLM-5.3 Flash** (Z.ai), **Qwen3 Embedding** | `engine/src/config.ts`, `engine/src/models.ts` | The default chat model and the memory embeddings, served by NEAR AI Cloud |
+| <img src="/images/brands/composio.svg" alt="" className="hn-logo hn-word hn-on-light" noZoom /><img src="/images/brands/composio-white.svg" alt="" className="hn-logo hn-word hn-on-dark" noZoom /> **Composio** | `apps/be/src/connections.ts`, `engine/src/composio.ts`, `engine/src/apps.ts`, `engine/src/calendar.ts`, `engine/src/zoom.ts` | The owner connects Gmail, Google Calendar, Meet, Sheets, Drive, Docs, Notion, Slack, Outlook and Zoom with OAuth (backend: Connect Links); the engine runs the app tools in a session scoped to that one owner |
+| <img src="/images/brands/agentmail.svg" alt="" className="hn-logo hn-word hn-on-light" noZoom /><img src="/images/brands/agentmail-white.svg" alt="" className="hn-logo hn-word hn-on-dark" noZoom /> **AgentMail** | `apps/be/src/mail.ts`, `engine/src/mail.ts` | Each Mind's own email address (`…@agentmail.to`): send after approval, read its inbox with spam and phishing warnings, email the owner |
+| <img src="/images/brands/telegram.svg" alt="" className="hn-logo hn-mark" noZoom /> **Telegram Bot API** | `apps/be/src/telegram.ts`, `apps/be/src/telegramFormat.ts` | A bot per Mind: chat, streamed replies, Approve / Decline buttons; only the owner's chat is answered |
+| <span className="hn-logo-space" /> **Postgres 17 + pgvector** | `apps/be/migrations/`, `engine/src/mastra.ts` | Runs, events, approvals, encrypted secrets (backend); Mastra storage, run snapshots and memory vectors (engine) |
+| <span className="hn-logo-space" /> **Next.js 16, React 19, GSAP, React Flow** | `apps/fe`, `apps/landing` | The web app (chat, live view, Builder canvas, wallet, settings) and the landing page |
+| <span className="hn-logo-space" /> **Bun, Node 24, k6** | every package | Package manager and runtime; load tests |
+| <span className="hn-logo-space" /> **Proxmox LXC + Cloudflare Tunnel** | `deploy/` | The hosted demo; a merged `main` is deployed automatically after its CI passes |
+
+</div>
+
+---
+
+## The proof behind each part
+
+| What | Where | Proof |
+|---|---|---|
+| **Pay as you go**: a reply charged on chain at NEAR AI Cloud's price plus the markup | `apps/be/src/credits.ts`, `sc/src/Credits.sol` | Not run yet on the current setup (the Credits contract is to be redeployed); `sc/test/Credits.t.sol` |
+| **Contracts** verified on Basescan | `sc/`, `sc/deployments/` | Not deployed yet on the current setup |
+| **NEAR AI Cloud** private TEE inference, each reply checked against the attestation | `engine/src/models.ts`, `engine/src/verify.ts` | `run.verified` event, `engine/test/verify.test.ts`, `GET /v1/runs/{runId}/proof` |
+| **The proof behind the badge** on Phala's TEE Attestation Explorer | `apps/be/src/teeExplorer.ts`, `apps/fe/src/modules/runs/components/ProofDialog.tsx` | `POST /v1/runs/{runId}/proof/tee-explorer` |
+| **Mind role allowlist**: only whitelisted targets and functions, enforced by the governed account | `apps/be/src/agentWallet.ts` | A call off the list reverts on chain (`TargetNotWhitelisted` / `NoPermission`) |
+| **SIWE sign-in**, including smart wallets | `apps/be/src/auth.ts` | `apps/be/test/api.test.ts` |

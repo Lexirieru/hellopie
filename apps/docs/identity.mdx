@@ -1,0 +1,22 @@
+---
+title: "Agent identity"
+description: "Each Mind can have an ERC-8004 agent identity and an ENS subname, such as payments.alice.hellopie.eth, whose text records say how to reach it."
+---
+
+Two identities per Mind, both owned by the Mind's owner ([`apps/be/src/identity.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/identity.ts)). The registries come from `chains/chains.json`.
+
+## ERC-8004
+
+The Mind's agent identity NFT on the ERC-8004 identity registry (on Base Sepolia, `0x8004A818BFB912233c491871b3d84c89A494BD9e`), held by the Mind's governed account or by the owner. The backend records an agent id only after reading the registry's `ownerOf(agentId)` on chain: it must be the Mind's account or the owner's own address (`POST /v1/minds/{id}/identity/erc8004`). The app links to the identity on the chain's explorer or 8004scan.
+
+## ENS subname
+
+Each Mind gets a subname of the operator's ENS name on Ethereum Sepolia, for example `payments.alice.hellopie.eth` ([`apps/be/src/ens.ts`](https://github.com/Lexirieru/hellopie/blob/main/apps/be/src/ens.ts)). Its text records hold:
+
+- the Mind's MCP endpoint, so another agent knows where to reach it;
+- its ERC-8004 agent id;
+- the governed account it operates on Base.
+
+Anyone can resolve the name and read these records; nothing private is written there. A paid request to HelloPie's x402 API can name the calling agent with the optional `x-agent-ens` header.
+
+Guests cannot register either identity.
