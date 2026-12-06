@@ -82,7 +82,7 @@ How we use it: each AI agent ("Mind") acts from its owner's BasicAccount, cloned
 
 ## Uniswap
 
-How we use it: Uniswap v3 on Base Sepolia, the USDC/EURC 0.05% pool. QuoterV2 `quoteExactInputSingle` gives the quote (an `eth_call`). SwapRouter02 `exactInputSingle` does the swap, called from the Mind's governed account (approve, then swap), so a Mind can pay a European supplier in EURC. We also sell the same quote to other agents over x402 at `POST /v1/x402/fx-quote`. Code: [`apps/be/src/uniswap.ts`](apps/be/src/uniswap.ts) (`quoteFx` line 65, `swapCalls` line 96), [`apps/be/src/agentTools.ts`](apps/be/src/agentTools.ts) (`fxSwap`), [`apps/be/src/x402Sell.ts`](apps/be/src/x402Sell.ts). Addresses: `chains/chains.json` `uniswap`.
+How we use it: Uniswap v3 on Base Sepolia, the USDC/EURC 0.05% pool. QuoterV2 `quoteExactInputSingle` gives the quote (an `eth_call`). SwapRouter02 `exactInputSingle` does the swap, called from the Mind's governed account (approve, then swap), so a Mind can pay a European supplier in EURC. We also sell the same quote to other agents over x402 at `POST /v1/x402/fx-quote`. Code: [`apps/be/src/uniswap.ts`](apps/be/src/uniswap.ts) (`quoteFx` line 67, `swapCalls` line 98), [`apps/be/src/agentTools.ts`](apps/be/src/agentTools.ts) (`fxSwap`), [`apps/be/src/x402Sell.ts`](apps/be/src/x402Sell.ts). Addresses: `chains/chains.json` `uniswap`.
 
 ### 1. Finding the right Base Sepolia addresses and the funded pool
 
@@ -110,9 +110,9 @@ How we use it: Uniswap v3 on Base Sepolia, the USDC/EURC 0.05% pool. QuoterV2 `q
 
 ### 5. Trading API on testnets
 
-- **What happened:** `chains.json` carries the Trading API URL, but we quote only through the on-chain QuoterV2. We did not confirm whether the Trading API serves Base Sepolia (not tested), and the on-chain quoter was enough for one pool.
-- **What we expected:** a clear statement of which chains the Trading API serves, testnets included.
-- **Suggestion:** a supported-chains table in the Trading API docs.
+- **What happened:** the [supported-chains page](https://developers.uniswap.org/docs/trading/swapping-api/supported-chains) (checked 6 Dec 2026) lists Base Sepolia (84532) with Universal Router 2.1.2 `0x8702463e73f74d0b6765aBceb314Ef07aCb92650`, and notes that only Ethereum Sepolia and Unichain Sepolia appear in the web app; all listed testnets work through the API. We still quote with QuoterV2 and swap with SwapRouter02 for a governance reason: the Trading API returns calldata for Universal Router `execute`, which takes arbitrary command bytes. Our governed account whitelists by (target, selector), so allowing `execute` would let the agent run any route to any recipient. `exactInputSingle` is one fixed selector with an explicit recipient and minimum out, which the whitelist can bound. We did not request a Trading API key, so the API path is not tested.
+- **What we expected:** a way to use the Trading API from an account that must restrict what an agent can sign.
+- **Suggestion:** a Trading API option that returns SwapRouter02-style single-pool calldata (fixed selector, explicit recipient), or a guide for smart and governed accounts on bounding Universal Router commands (allowed commands, recipients and tokens).
 
 ## ENS
 
