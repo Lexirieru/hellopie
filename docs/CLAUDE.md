@@ -1,0 +1,10 @@
+# CLAUDE.md — docs/
+
+Shared technical docs. `api-contract.md` (backend ↔ engine contract, events, Mind Graph mapping, DB schema, in §7 the backend API the browser calls, and in §8 the contracts on Base) is defined in #7. `openapi.json` is the OpenAPI 3.1 spec of the same backend API (public routes, plus the engine's internal wallet routes tagged `Internal (engine)`); the docs site's Endpoints tab renders it from `main`. `proofs.md` lists every testnet transaction that proves the Bloxchain, Uniswap (swap and x402 paid quote), ENS / ERC-8004 and Basename flows, with explorer links; add new proof runs there. `e2e-report.md` is the browser E2E run of 6 Dec 2026 (pass/fail per step, fixes, what still needs Axel). `submission.md` is the draft of the ETHGlobal submission form (fields only a person can fill are marked `TODO(Axel)`). `hedera-research.md` is a short research note on Hedera for agent payments (not a target chain today). Owners: James + Axel.
+
+HelloPie runs on Base (Base Sepolia today; contracts to be redeployed, mainnet not deployed): Sign-In with Ethereum, the Mind acting through a request-only role on its owner's Bloxchain governed account (on-chain target/selector whitelist, daily caps checked by the backend), pay-as-you-go credits on the `Credits` contract, an ERC-8004 id and an ENS subname per Mind, Uniswap v3 for USDC/EURC. The wallet, identity and status sections describe the target design while `apps/be` is being rewritten. "NEAR AI Cloud" names only the AI model provider and its TEE verification. Both files were moved from the NEAR version on 29 Nov; routes are documented as `apps/be/src/server.ts` serves them.
+
+**Update this file when you add a doc or change what a doc is the source of truth for.** When an API, event, or schema changes, update `api-contract.md` in the same PR as the code, and update the `CLAUDE.md` of every folder that consumes it. Root rules in `/CLAUDE.md` also apply.
+
+- English only.
+- Every claim about an external service cites the source (URL or skill path) and the date it was checked.

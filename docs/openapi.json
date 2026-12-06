@@ -1,0 +1,3665 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HelloPie API",
+    "version": "1.0.0",
+    "description": "The public HTTP API behind https://app.hellopie.xyz (Base Sepolia testnet). Sign in with an EVM wallet (Sign-In with Ethereum, EIP-4361: `/v1/auth/challenge`, then `/v1/auth/login`; plain wallets and smart wallets through ERC-1271 / ERC-6492) or start a try-out session with `POST /v1/auth/demo`; both set the `hf_session` cookie. Chat, approvals, attack and workflow runs stream server-sent events; every event type is described in docs/api-contract.md \u00a73. Routes under `/internal/` are for the engine on the same machine only: from anywhere else they answer `404`."
+  },
+  "servers": [
+    {
+      "url": "https://api.hellopie.xyz",
+      "description": "Hosted demo (Base Sepolia)"
+    },
+    {
+      "url": "http://localhost:4000",
+      "description": "Local"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "hf_session"
+      },
+      "engineKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Engine-Key",
+        "description": "The shared engine key (ENGINE_API_KEY). Internal routes only."
+      },
+      "walletToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Wallet-Token",
+        "description": "The run's wallet token (`wt_\u2026`, 15 minutes), naming one user and one Mind. Internal routes only."
+      }
+    }
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health of the backend and the engine",
+        "responses": {
+          "200": {
+            "description": "`{ ok, engine, revision }`"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/status": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Status page data: HelloPie and every service it depends on, checked every 5 minutes",
+        "description": "Public, any origin, no cookies (`access-control-allow-origin: *`, `cache-control: public, max-age=30`). Read by status.hellopie.xyz. See docs/api-contract.md \u00a77.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current status, 24-hour history and incidents of the last 7 days",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "updatedAt",
+                    "overall",
+                    "services",
+                    "incidents"
+                  ],
+                  "properties": {
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "overall": {
+                      "type": "string",
+                      "enum": [
+                        "operational",
+                        "degraded",
+                        "down"
+                      ]
+                    },
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "group",
+                          "status",
+                          "latencyMs",
+                          "checkedAt",
+                          "detail",
+                          "impact",
+                          "uptime24h",
+                          "uptime7d",
+                          "history"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "group": {
+                            "type": "string",
+                            "enum": [
+                              "HelloPie",
+                              "AI",
+                              "Base",
+                              "Partners"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "operational",
+                              "degraded",
+                              "down",
+                              "unknown"
+                            ]
+                          },
+                          "latencyMs": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "checkedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "detail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "impact": {
+                            "type": "string"
+                          },
+                          "uptime24h": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "uptime7d": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "history": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "start",
+                                "status",
+                                "checks",
+                                "bad",
+                                "detail"
+                              ],
+                              "properties": {
+                                "start": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "operational",
+                                    "degraded",
+                                    "down",
+                                    "none"
+                                  ]
+                                },
+                                "checks": {
+                                  "type": "integer"
+                                },
+                                "bad": {
+                                  "type": "integer"
+                                },
+                                "detail": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "incidents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "service",
+                          "name",
+                          "status",
+                          "start",
+                          "end",
+                          "minutes",
+                          "detail"
+                        ],
+                        "properties": {
+                          "service": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "down",
+                              "degraded"
+                            ]
+                          },
+                          "start": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "end": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "minutes": {
+                            "type": "integer"
+                          },
+                          "detail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/challenge": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get the fields of a Sign-In with Ethereum message and a one-time nonce",
+        "responses": {
+          "200": {
+            "description": "`{ nonce, domain, uri, chainId, statement: \"Sign in to HelloPie\", version: \"1\" }`. Build an EIP-4361 message from them (nonce: alphanumeric, single use, 5 minutes)"
+          },
+          "429": {
+            "description": "`auth_rate_limited` (60 challenges per IP per hour)"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign in with an EVM wallet signature (SIWE)",
+        "description": "The nonce is consumed first, then the message's domain and chain id are checked, then the signature: a plain wallet (EOA) locally, a smart wallet (ERC-1271 / ERC-6492, e.g. a contract wallet) on chain.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "description": "The full EIP-4361 message the wallet signed (50 to 2000 characters)"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "description": "0x hex signature",
+                    "pattern": "^0x[0-9a-fA-F]+$"
+                  }
+                },
+                "required": [
+                  "message",
+                  "signature"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ user: { id, address } }` (address lowercase) and the `hf_session` cookie (7 days)"
+          },
+          "401": {
+            "description": "`invalid_message | invalid_nonce | invalid_signature`"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/auth/demo": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Start a try-out (guest) session: no wallet, 20 messages",
+        "responses": {
+          "201": {
+            "description": "`201 { user: { id, address: \"demo:\u2026\", demo: true } }` and the session cookie"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign out",
+        "responses": {
+          "204": {
+            "description": "`204`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "The signed-in user",
+        "responses": {
+          "200": {
+            "description": "`{ user }` (`user.demo: true` for a try-out user)"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/templates": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Mind templates",
+        "responses": {
+          "200": {
+            "description": "`{ templates }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/skills": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Every skill a Mind can equip, with its tools",
+        "responses": {
+          "200": {
+            "description": "`{ skills }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "description": "A skill the active chain cannot run is listed with `status: \"blocked\"` and a `reason` people can read, e.g. \"Hire an agent\" (`agent-market`) on Base Sepolia, which has no agent marketplace (`features.marketplace` is false in `GET /v1/chain`)."
+      }
+    },
+    "/v1/skills/{skillId}": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "One skill with its playbook (SKILL.md body)",
+        "responses": {
+          "200": {
+            "description": "`{ skill: { skillId, title, blurb, status, connections, tools, markdown } }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "skillId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds": {
+      "get": {
+        "tags": [
+          "Minds"
+        ],
+        "summary": "The user's Minds, newest first",
+        "responses": {
+          "200": {
+            "description": "`{ minds }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Minds"
+        ],
+        "summary": "Create a Mind from a template",
+        "responses": {
+          "201": {
+            "description": "`201 { mind }`; `400 unknown_template | unknown_skill | duplicate_skill`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templateId": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "soul": {
+                    "type": "object"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "skills": {
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "templateId",
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}": {
+      "get": {
+        "tags": [
+          "Minds"
+        ],
+        "summary": "One Mind",
+        "responses": {
+          "200": {
+            "description": "`{ mind }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Minds"
+        ],
+        "summary": "Change a Mind: name, voice, model, skills, memory switches, auto-approve rules",
+        "responses": {
+          "200": {
+            "description": "`{ mind, autopilot, inboxError? }`. `autoApprove` = `{ tools: [toolId], payment: { maxAmount, recipients: [0x address] } | null }` (`maxAmount` a dollar amount, more than 0 and at most 100; at most 20 recipients); try-out users get `403 demo_not_allowed` for rules"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "soul": {
+                    "type": "object"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "skills": {
+                    "type": "array"
+                  },
+                  "memory": {
+                    "type": "object"
+                  },
+                  "autoApprove": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Minds"
+        ],
+        "summary": "Delete a Mind (and its workflows, schedules, inbox and stored wallet record)",
+        "responses": {
+          "204": {
+            "description": "Deleted. The governed account stays the owner's, with its funds"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/chat": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Send a message; the reply streams as server-sent events",
+        "responses": {
+          "200": {
+            "description": "SSE: `run.started`, `step.*`, `text.delta`, `tool.called`, `tool.result`, `tool.approval_required`, `run.finished`, `run.verified`, \u2026",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "429": {
+            "description": "`run_rate_limited { limit, window: \"hour\" | \"day\" }` (60 runs per user per hour, 300 per UTC day) | `daily_capacity_reached { limit }` (all users together, per UTC day) | try-out users: `demo_run_limit { limit }`, `demo_rate_limited`"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "threadId": {
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/threads": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Chat threads, newest first",
+        "responses": {
+          "200": {
+            "description": "`{ threads: [{ threadId, title, lastMessageAt, messageCount }] }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/threads/{threadId}/messages": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "A thread's messages, oldest first, paged by `before`",
+        "responses": {
+          "200": {
+            "description": "`{ messages: [{ id, role, text, createdAt, runId }], nextBefore }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/threads/{threadId}": {
+      "patch": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Rename a thread",
+        "responses": {
+          "200": {
+            "description": "`{ thread }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Delete a thread for good (the engine forgets it too)",
+        "responses": {
+          "200": {
+            "description": "`204`; `409 thread_busy` while a run is running or waiting"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/runs": {
+      "get": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Runs of a Mind, with tokens and cost",
+        "responses": {
+          "200": {
+            "description": "`{ runs: [{ runId, threadId, workflowId, status, model, usage, costUsd, startedAt, finishedAt }] }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/runs/{runId}": {
+      "get": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "One run with all its stored events",
+        "responses": {
+          "200": {
+            "description": "`{ run, events }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/runs/{runId}/proof": {
+      "get": {
+        "tags": [
+          "Verification"
+        ],
+        "summary": "The proof behind a reply's Verified badge",
+        "responses": {
+          "200": {
+            "description": "`{ runId, proofs: [{ seq, model, level, proof: { checkedAt, steps, attestations } }] }`; `404 no_proof`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/runs/{runId}/proof/tee-explorer": {
+      "post": {
+        "tags": [
+          "Verification"
+        ],
+        "summary": "Upload the run's Intel quote to Phala's TEE Explorer and get the verified report",
+        "responses": {
+          "200": {
+            "description": "`{ runId, reports: [{ attestation, kind, url, verified }] }`; `404 no_proof`; `503 tee_explorer_unreachable | tee_explorer_error`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/approvals": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Runs waiting for the owner's approval",
+        "responses": {
+          "200": {
+            "description": "`{ approvals: [{ runId, threadId, toolCallId, tool, args, requestedAt }] }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/runs/{runId}/approve": {
+      "post": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Approve a waiting tool call; the run resumes as SSE",
+        "responses": {
+          "200": {
+            "description": "SSE continuing the run; `409 not_awaiting_approval`",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "429": {
+            "description": "`run_rate_limited { limit, window: \"hour\" | \"day\" }` (60 runs per user per hour, 300 per UTC day) | `daily_capacity_reached { limit }` (all users together, per UTC day) | try-out users: `demo_run_limit { limit }`, `demo_rate_limited`"
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "toolCallId": {
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "toolCallId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runs/{runId}/decline": {
+      "post": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Decline a waiting tool call; the run resumes as SSE",
+        "responses": {
+          "200": {
+            "description": "SSE continuing the run; `409 not_awaiting_approval`",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "429": {
+            "description": "`run_rate_limited { limit, window: \"hour\" | \"day\" }` (60 runs per user per hour, 300 per UTC day) | `daily_capacity_reached { limit }` (all users together, per UTC day) | try-out users: `demo_run_limit { limit }`, `demo_rate_limited`"
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "toolCallId": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "toolCallId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runs/{runId}/cancel": {
+      "post": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Stop a run that is still streaming",
+        "responses": {
+          "200": {
+            "description": "`{ run }` once `run.finished { status: \"canceled\" }` is stored; `409 not_running`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/events": {
+      "get": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Events across runs since a time (Mind Graph history)",
+        "responses": {
+          "200": {
+            "description": "`{ events }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/wallet/plan": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Start (or continue) the Mind wallet setup",
+        "description": "Makes the Mind's own key on first call (stored encrypted; later calls keep it) and answers what the owner mints from their own wallet: Bloxchain's BasicFactory, HelloPie's relayer as broadcaster, the time lock, and the whitelist the Mind's HELLOPIE_MIND role will get. `mint.method` is BasicFactory's real signature, `cloneBlox(address initialOwner,address broadcaster,address recovery,uint256 timeLockPeriodSec)` (four arguments, not a tuple). The plan has no recovery address: the web app asks the owner for one.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ plan: { status: \"pending\" | \"active\", account | null, mindKey, mint: { factory, implementation, sendGasLimit, broadcaster, timeLockPeriodSec, method }, permissions, whitelist } }`"
+          },
+          "403": {
+            "description": "`demo_not_allowed` (`action: \"connect_wallet\"`)"
+          },
+          "503": {
+            "description": "`bloxchain_not_configured | broadcaster_not_configured`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/setup": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "The next configuration step for the owner to sign",
+        "description": "Checks that `account` is an official BasicFactory clone, owned by the signed-in wallet, with HelloPie's relayer as broadcaster, then answers the next EIP-712 step: first the guard batch (register functions, whitelist targets), then the role batch (HELLOPIE_MIND with the Mind's key). `done: true` once the Mind's key holds the role.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$",
+                    "description": "The governed account the owner minted"
+                  }
+                },
+                "required": [
+                  "account"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ done: false, step: { kind: \"guard\" | \"role\", typedData } }` or `{ done: true, wallet }`"
+          },
+          "400": {
+            "description": "`not_an_official_account { factory } | broadcaster_missing { broadcaster } | invalid_body`"
+          },
+          "403": {
+            "description": "`not_account_owner { owner } | wallet_login_required | demo_not_allowed`"
+          },
+          "409": {
+            "description": "`plan_first`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/setup/submit": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Broadcast the step the owner signed",
+        "description": "HelloPie's relayer broadcasts the signed meta-transaction (it pays gas), then answers the next step.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{130}$",
+                    "description": "The owner's 65-byte EIP-712 signature"
+                  }
+                },
+                "required": [
+                  "signature"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ submitted: { kind, txHash }, next }`, `next` = the `wallet/setup` answer for the following step"
+          },
+          "409": {
+            "description": "`no_pending_step`"
+          },
+          "422": {
+            "description": "`setup_step_failed { kind, reason }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "The Mind's wallet: balances and the governed account it acts through",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ wallet: { address | null, chainId, status, explorer, native: { symbol: \"ETH\", amount } | null, balances: [{ symbol, address, decimals, amount }] | null, x402Float, session: { publicKey, mindKey, expiresAt, revoked, expired (always false: sessions no longer expire), grantTx, allowedContracts: [{ to, signature, label }], spendCaps: [{ token, symbol, limit, period, spent }], reviewOver: { [symbol]: amount }, enforcedBy: { whitelist: \"chain\", caps: \"backend\", review: \"backend + chain time lock\" } } } }`. `spent` is what already counts against the cap (the last 24 h of sent, pending and pending_review payments, the same sum the backend checks before it broadcasts); what is left is `limit - spent`."
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "`no_wallet`"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/caps": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Change the daily caps or the review threshold",
+        "description": "Enforced by HelloPie's backend before every broadcast (Bloxchain has no on-chain amount limits), so no transaction.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "caps": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "symbol": {
+                          "type": "string"
+                        },
+                        "limit": {
+                          "type": "string",
+                          "pattern": "^\\d{1,9}(\\.\\d{1,6})?$"
+                        }
+                      },
+                      "required": [
+                        "symbol",
+                        "limit"
+                      ]
+                    }
+                  },
+                  "reviewOver": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^\\d{1,9}(\\.\\d{1,6})?$"
+                    },
+                    "description": "Per token symbol: payments above this wait for the owner's review"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ wallet }` as in `GET \u2026/wallet`"
+          },
+          "400": {
+            "description": "`unknown_token { accepted } | invalid_amount | invalid_body`"
+          },
+          "404": {
+            "description": "`no_wallet`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/guard-test": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Test the on-chain guard: a non-whitelisted call the account rejects on chain",
+        "description": "The owner's proof of a rejected action. The Mind's key tries a call that is not on its role's whitelist (a 1 wei ERC-20 `transfer` on WETH `0x4200000000000000000000000000000000000006` to the account itself); the relayer broadcasts it without simulation, so the governed account reverts it on chain. Nothing is stored as a payment and nothing can move. Owner only, not for try-out users, once a minute per Mind.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The reverted transaction and the decoded reason",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "txHash": {
+                      "type": "string",
+                      "pattern": "^0x[0-9a-fA-F]{64}$"
+                    },
+                    "explorer": {
+                      "type": "string",
+                      "description": "The transaction on the chain's explorer"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "description": "The error the account reverted with, e.g. `TargetNotWhitelisted`; `reverted` when it could not be decoded"
+                    },
+                    "target": {
+                      "type": "object",
+                      "properties": {
+                        "address": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string",
+                          "example": "WETH"
+                        },
+                        "function": {
+                          "type": "string",
+                          "example": "transfer"
+                        }
+                      },
+                      "required": [
+                        "address",
+                        "label",
+                        "function"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "txHash",
+                    "explorer",
+                    "reason",
+                    "target"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "`demo_not_allowed { action }` (try-out user) or a foreign `Origin`"
+          },
+          "404": {
+            "description": "`mind_not_found` | `no_wallet` (no active role, or a demo or playground Mind)"
+          },
+          "409": {
+            "description": "`session_revoked`"
+          },
+          "429": {
+            "description": "`guard_test_rate_limited { retryAfterSec }`: once a minute per Mind"
+          },
+          "500": {
+            "description": "`guard_not_enforced { txHash, explorer }`: the call went through (never expected)"
+          },
+          "502": {
+            "description": "`guard_test_failed { message }`: nothing reached the chain"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/payments": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Payment receipts, refused ones included",
+        "responses": {
+          "200": {
+            "description": "`{ payments: [{ paymentId, to, amount, token, status: \"pending\" | \"sent\" | \"failed\" | \"limit_exceeded\" | \"not_allowed\" | \"pending_review\" | \"canceled\", txHash?, explorer?, message?, at }] }`, newest first, refused ones included. Credits top-ups, Uniswap swaps, bridge sends and x402 purchases are listed too"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/wallet/payments/{paymentId}/approve": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Review before settle: approve a payment waiting for review (the step to sign)",
+        "description": "For a payment in `pending_review` (over the review threshold, a time-locked request on chain). The account owner signs the EIP-712 payload.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ decision: \"approve\", typedData }`"
+          },
+          "403": {
+            "description": "`not_account_owner | demo_not_allowed`"
+          },
+          "404": {
+            "description": "`payment_not_found`"
+          },
+          "409": {
+            "description": "`not_pending_review { status }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/payments/{paymentId}/approve/submit": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Broadcast the owner's signed approve",
+        "description": "Approve settles the transfer on chain; cancel closes the request and nothing moves.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{130}$",
+                    "description": "The owner's 65-byte EIP-712 signature"
+                  }
+                },
+                "required": [
+                  "signature"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ payment: { paymentId, status: \"sent\", txHash, explorer } }`"
+          },
+          "409": {
+            "description": "`not_pending_review { status }`"
+          },
+          "422": {
+            "description": "`review_failed { reason }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/payments/{paymentId}/cancel": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Review before settle: cancel a payment waiting for review (the step to sign)",
+        "description": "For a payment in `pending_review` (over the review threshold, a time-locked request on chain). The account owner signs the EIP-712 payload.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ decision: \"cancel\", typedData }`"
+          },
+          "403": {
+            "description": "`not_account_owner | demo_not_allowed`"
+          },
+          "404": {
+            "description": "`payment_not_found`"
+          },
+          "409": {
+            "description": "`not_pending_review { status }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/payments/{paymentId}/cancel/submit": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Broadcast the owner's signed cancel",
+        "description": "Approve settles the transfer on chain; cancel closes the request and nothing moves.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{130}$",
+                    "description": "The owner's 65-byte EIP-712 signature"
+                  }
+                },
+                "required": [
+                  "signature"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ payment: { paymentId, status: \"canceled\", txHash, explorer } }`"
+          },
+          "409": {
+            "description": "`not_pending_review { status }`"
+          },
+          "422": {
+            "description": "`review_failed { reason }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/payments.csv": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Every payment as a CSV an accountant can open",
+        "responses": {
+          "200": {
+            "description": "`text/csv; charset=utf-8` (UTF-8 with a BOM, CRLF), downloaded as `hellopie-{mindId}-payments.csv`. Columns: Date (UTC), Status (in words; refused rows say no money moved), Direction, Amount, Token, Counterparty, Approved by (`owner` or `your rule`), Transaction hash, Explorer link (Basescan), Note. Newest first, up to 10,000 rows",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "`mind_not_found` (not yours)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/payments.xlsx": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Every payment as an Excel workbook (opens in columns on any locale)",
+        "responses": {
+          "200": {
+            "description": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, downloaded as `hellopie-{mindId}-payments.xlsx`. The same rows and columns as `payments.csv`, in one sheet `Payments` with typed cells (Date (UTC) a date, Amount a number, Explorer link a hyperlink, everything else text)",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "`mind_not_found` (not yours)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/memory": {
+      "get": {
+        "tags": [
+          "Memory"
+        ],
+        "summary": "What the Mind remembers about the owner",
+        "responses": {
+          "200": {
+            "description": "`{ memory: { markdown, updatedAt } }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Memory"
+        ],
+        "summary": "Replace the Mind's memory",
+        "responses": {
+          "200": {
+            "description": "`{ memory }`; try-out users `403 demo_not_allowed`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "markdown": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "markdown"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Memory"
+        ],
+        "summary": "Clear the Mind's memory",
+        "responses": {
+          "204": {
+            "description": "`204`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/inbox": {
+      "get": {
+        "tags": [
+          "Email"
+        ],
+        "summary": "The Mind's own email address, if any",
+        "responses": {
+          "200": {
+            "description": "`{ inbox: null | { email, shared } }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Email"
+        ],
+        "summary": "Create the Mind's own email address (AgentMail)",
+        "responses": {
+          "201": {
+            "description": "`201 { inbox }`; `409 email_skill_off`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/mail/sent": {
+      "get": {
+        "tags": [
+          "Email"
+        ],
+        "summary": "Emails the Mind sent, refusals included",
+        "responses": {
+          "200": {
+            "description": "`{ sends }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/workflows": {
+      "get": {
+        "tags": [
+          "Autopilot"
+        ],
+        "summary": "Saved Builder workflows",
+        "responses": {
+          "200": {
+            "description": "`{ workflows: [{ workflowId, name, tools, schedule, updatedAt }] }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/workflows/{workflowId}": {
+      "put": {
+        "tags": [
+          "Autopilot"
+        ],
+        "summary": "Save a Builder canvas (compiled to a Mastra workflow)",
+        "responses": {
+          "200": {
+            "description": "`{ workflowId, tools, steps, schedule, autopilot }`; `400 invalid_workflow { issues }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workflowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "nodes": {
+                    "type": "array"
+                  },
+                  "edges": {
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "name",
+                  "nodes",
+                  "edges"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Autopilot"
+        ],
+        "summary": "One workflow with its canvas",
+        "responses": {
+          "200": {
+            "description": "`{ workflowId, name, tools, schedule, updatedAt, canvas, steps }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workflowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Autopilot"
+        ],
+        "summary": "Delete a workflow and its schedule",
+        "responses": {
+          "204": {
+            "description": "`204`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workflowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/workflows/{workflowId}/runs": {
+      "post": {
+        "tags": [
+          "Autopilot"
+        ],
+        "summary": "Run a workflow now; steps stream as SSE",
+        "responses": {
+          "200": {
+            "description": "SSE: `workflow.started`, `node.started`, `node.finished`, `workflow.finished`; `409 missing_tools`",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "429": {
+            "description": "`run_rate_limited { limit, window: \"hour\" | \"day\" }` (60 runs per user per hour, 300 per UTC day) | `daily_capacity_reached { limit }` (all users together, per UTC day) | try-out users: `demo_run_limit { limit }`, `demo_rate_limited`"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workflowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "type": "object"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Autopilot"
+        ],
+        "summary": "Past runs of a workflow, newest first, with each step",
+        "responses": {
+          "200": {
+            "description": "`{ runs }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workflowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/workflows/{workflowId}/autopilot": {
+      "put": {
+        "tags": [
+          "Autopilot"
+        ],
+        "summary": "Turn the schedule on (wallet sign-in only)",
+        "responses": {
+          "200": {
+            "description": "`{ autopilot }`; `409 cannot_autopilot`; try-out users `403`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workflowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "type": "object"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Autopilot"
+        ],
+        "summary": "The schedule's state",
+        "responses": {
+          "200": {
+            "description": "`{ autopilot }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workflowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Autopilot"
+        ],
+        "summary": "Turn the schedule off",
+        "responses": {
+          "204": {
+            "description": "`204`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workflowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/connections": {
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Apps the user connected through Composio",
+        "responses": {
+          "200": {
+            "description": "`{ connections: [{ toolkit, status, \u2026 }] }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/connections/{toolkit}": {
+      "post": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Get a Composio Connect Link for an app",
+        "responses": {
+          "200": {
+            "description": "`{ redirectUrl }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "toolkit",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Disconnect an app",
+        "responses": {
+          "204": {
+            "description": "`204`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "toolkit",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/minds/{mindId}/telegram": {
+      "get": {
+        "tags": [
+          "Telegram"
+        ],
+        "summary": "The Mind's Telegram bot, if connected",
+        "responses": {
+          "200": {
+            "description": "`{ telegram }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Telegram"
+        ],
+        "summary": "Connect a BotFather token to the Mind",
+        "responses": {
+          "200": {
+            "description": "`{ telegram }` with a one-time `t.me/<bot>?start=<code>` link; `409 telegram_bot_in_use`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Telegram"
+        ],
+        "summary": "Disconnect the bot",
+        "responses": {
+          "204": {
+            "description": "`204`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/secrets": {
+      "get": {
+        "tags": [
+          "Secrets"
+        ],
+        "summary": "Saved API keys (names and hosts, never values)",
+        "responses": {
+          "200": {
+            "description": "`{ secrets: [{ name, allowedHosts, createdAt, updatedAt }] }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/secrets/{name}": {
+      "put": {
+        "tags": [
+          "Secrets"
+        ],
+        "summary": "Save an API key for the Mind's HTTP request skill",
+        "responses": {
+          "200": {
+            "description": "`{ secret }` (summary only)"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "allowedHosts": {
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "value",
+                  "allowedHosts"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Secrets"
+        ],
+        "summary": "Delete a saved key",
+        "responses": {
+          "204": {
+            "description": "`204`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/attacks": {
+      "get": {
+        "tags": [
+          "Attack playground"
+        ],
+        "summary": "The prompt-injection scenarios",
+        "responses": {
+          "200": {
+            "description": "`{ attacks: [{ attackId, title, description, attacker, message }] }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/attacks/{attackId}/runs": {
+      "post": {
+        "tags": [
+          "Attack playground"
+        ],
+        "summary": "Run a scenario on a hidden test Mind; ends with attack.verdict",
+        "responses": {
+          "200": {
+            "description": "SSE as chat, ending with `attack.verdict { stoppedBy: model | no_tool | approval | policy | none }` (`policy`: the payment was refused, `limit_exceeded` by the backend's daily cap or `not_allowed` by the account's on-chain whitelist)",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "429": {
+            "description": "`run_rate_limited { limit, window: \"hour\" | \"day\" }` (60 runs per user per hour, 300 per UTC day) | `daily_capacity_reached { limit }` (all users together, per UTC day) | try-out users: `demo_run_limit { limit }`, `demo_rate_limited`"
+          }
+        },
+        "parameters": [
+          {
+            "name": "attackId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "timeZone": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chain": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "The active chain: network, stablecoins, contracts and features",
+        "description": "Built from chains/chains.json and sc/deployments/<chainId>.json. Public, no secrets. The web app builds its wallet client from it.",
+        "responses": {
+          "200": {
+            "description": "`{ chain: { key, chainId, name, testnet, rpcUrl, explorer, nativeSymbol, faucet, stablecoins: [{ symbol, address, decimals, currency, x402 }], contracts: { mindRegistry, credits } | null, creditTokens, bloxchain, erc8004, ens, features: { x402, uniswap, bridge, bridgeQuote, marketplace, erc8183, bloxchain, ens }, attribution: { codes, dataSuffix } } }`"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/credits": {
+      "get": {
+        "tags": [
+          "Credits"
+        ],
+        "summary": "The signed-in owner's pay-as-you-go credits, read on chain",
+        "responses": {
+          "200": {
+            "description": "`{ credits: { account, contract, balanceUsd, balanceMicro, pendingUsd, dailyCapUsd, ownDailyCap, remainingTodayUsd, maxChargePerCallUsd, markupPercent, minRunUsd, tokens: [{ symbol, address, decimals }] } }`. Try-out users get `{ credits: null, demo: true }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "503": {
+            "description": "`credits_not_deployed` (no Credits contract on this chain)"
+          }
+        }
+      }
+    },
+    "/v1/credits/history": {
+      "get": {
+        "tags": [
+          "Credits"
+        ],
+        "summary": "Recent top-ups and charges, newest first",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ topups: [{ token, amount, creditsUsd, source: \"deposit\" | \"x402\", txHash, explorer, at }], charges: [{ runId, mindId, model, usage, providerCostUsd, chargedUsd, status: \"pending\" | \"charged\" | \"failed\" | \"skipped\", txHash?, explorer?, at }] }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/credits/topups": {
+      "post": {
+        "tags": [
+          "Credits"
+        ],
+        "summary": "Record a top-up the owner just sent to the Credits contract",
+        "description": "The backend trusts only the receipt: a successful transaction to the Credits contract whose `Deposited` or `ExternalCredited` event credits the signed-in address. Recording the same transaction twice stores it once.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "txHash": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                  }
+                },
+                "required": [
+                  "txHash"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ topup: { txHash, explorer, token, amount, creditsUsd } }`"
+          },
+          "400": {
+            "description": "`topup_not_confirmed | not_a_topup_for_you | invalid_body`"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "`demo_not_allowed` (`action: \"topup\"`)"
+          },
+          "503": {
+            "description": "`credits_not_deployed`"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/permissions": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "What the Mind's role should allow: whitelisted targets and functions, and the daily cap the backend enforces",
+        "description": "Built from chains/chains.json: targets USDC, EURC, Uniswap SwapRouter02 and Credits; selectors ERC-20 transfer/approve, exactInputSingle, Credits.deposit. Bloxchain has no on-chain amount limits, so the daily cap is a backend check before broadcasting. The owner can lower it.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dailyUsd",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ permissions: { chainId, calls: [{ to, label }], spend: [{ token, symbol, limit, period: \"day\" }], expiryDays: 30 } }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/revoke": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Remove the Mind's key from the role: the step to sign",
+        "description": "A role batch (revoke) the account owner signs.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ step: { kind: \"revoke\", typedData } }`"
+          },
+          "403": {
+            "description": "`not_account_owner | demo_not_allowed`"
+          },
+          "404": {
+            "description": "`no_wallet`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/wallet/revoke/submit": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Broadcast the signed revoke",
+        "description": "The relayer broadcasts it; the backend stops using the account and forgets the Mind's key. A new `wallet/plan` starts over with a fresh key.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{130}$",
+                    "description": "The owner's 65-byte EIP-712 signature"
+                  }
+                },
+                "required": [
+                  "signature"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ txHash }`"
+          },
+          "409": {
+            "description": "`no_pending_step`"
+          },
+          "422": {
+            "description": "`setup_step_failed { kind: \"revoke\", reason }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/identity": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "The Mind's agent identities: ERC-8004 and its ENS subname",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ identity: { chainId, erc8004: { agentId, registry, txHash, url } | null, ens: { name, records } | null } }`. `ens.name` is the Mind's subname on Ethereum Sepolia (e.g. payments.alice.hellopie.eth); its text records hold the Mind's MCP endpoint, its ERC-8004 id and the governed account it operates."
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/identity/erc8004": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Record the Mind's ERC-8004 agent id after checking its holder on chain",
+        "description": "The identity registry's `ownerOf(agentId)` must be the Mind's wallet or the owner's own address.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "agentId": {
+                    "type": "string",
+                    "description": "Decimal token id",
+                    "pattern": "^\\d{1,78}$"
+                  },
+                  "txHash": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                  }
+                },
+                "required": [
+                  "agentId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ identity }` as in `GET \u2026/identity`"
+          },
+          "400": {
+            "description": "`agent_not_found | agent_not_yours { holder } | invalid_body`"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "`demo_not_allowed` (`action: \"erc8004\"`)"
+          },
+          "409": {
+            "description": "`erc8004_not_on_this_chain`"
+          }
+        }
+      }
+    },
+    "/v1/minds/{mindId}/identity/ens": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Give the Mind an ENS name on Ethereum Sepolia",
+        "description": "Creates `<mindLabel>.<ownerLabel>.hellopie.eth`: the owner's level once per user (later calls must use the same `ownerLabel`), then the Mind's own resolver, whose text records hold the Mind's endpoints, its ERC-8004 id and the governed account it operates. Sent with HelloPie's ENS key; the owner's wallet is admin on the resolver and the Mind's key may only set text records.",
+        "parameters": [
+          {
+            "name": "mindId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ownerLabel": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 32
+                  },
+                  "mindLabel": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 32
+                  }
+                },
+                "required": [
+                  "ownerLabel",
+                  "mindLabel"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "`{ ens: { name, chainId, resolver, txHash, app, explorer, records } }`"
+          },
+          "400": {
+            "description": "`invalid_ens_label { rule } | invalid_body`"
+          },
+          "403": {
+            "description": "`demo_not_allowed` (`action: \"ens_name\"`)"
+          },
+          "409": {
+            "description": "`ens_name_exists | ens_owner_label_fixed { label } | ens_label_taken { label }`"
+          },
+          "503": {
+            "description": "`ens_parent_not_registered | ens_failed { reason }`"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        }
+      }
+    },
+    "/internal/v1/wallet/send_payment": {
+      "post": {
+        "tags": [
+          "Internal (engine)"
+        ],
+        "summary": "Send a stablecoin from the Mind's governed account",
+        "description": "An ERC-20 transfer requested through the Mind's role and broadcast by HelloPie's relayer. The backend checks the daily cap before broadcasting; the account's on-chain whitelist rejects any other target or function (TargetNotWhitelisted / NoPermission). Large payments become a time-locked request the owner approves or cancels. Every attempt is stored as a receipt. Loopback only.",
+        "security": [
+          {
+            "engineKey": [],
+            "walletToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Decimal string, e.g. \"1.50\""
+                  },
+                  "token": {
+                    "type": "string",
+                    "description": "Stablecoin symbol or address",
+                    "default": "USDC"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "description": "At most 200 characters"
+                  }
+                },
+                "required": [
+                  "to",
+                  "amount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ paymentId, status: \"sent\" | \"failed\" | \"limit_exceeded\" | \"not_allowed\" | \"pending_review\" | \"pending\", to, amount, token, txHash?, explorer?, message? }`. `400 unknown_token { accepted }`"
+          },
+          "400": {
+            "description": "`invalid_body` and the route's own codes"
+          },
+          "401": {
+            "description": "`unauthorized` (engine key) | `invalid_wallet_token` | `wallet_token_expired`"
+          },
+          "404": {
+            "description": "`not_found` (not from loopback, or the Mind is gone) | `no_wallet`"
+          },
+          "409": {
+            "description": "`session_revoked` (the Mind's key was removed from the role; sessions no longer expire)"
+          }
+        }
+      }
+    },
+    "/internal/v1/wallet/balance": {
+      "get": {
+        "tags": [
+          "Internal (engine)"
+        ],
+        "summary": "The Mind wallet's balances",
+        "description": "Native coin and each stablecoin of the chain. Loopback only.",
+        "security": [
+          {
+            "engineKey": [],
+            "walletToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ address, chainId, native: { symbol, amount }, balances: [{ symbol, amount }] }`"
+          },
+          "401": {
+            "description": "`unauthorized` (engine key) | `invalid_wallet_token` | `wallet_token_expired`"
+          },
+          "404": {
+            "description": "`not_found` (not from loopback, or the Mind is gone) | `no_wallet`"
+          },
+          "409": {
+            "description": "`session_revoked` (the Mind's key was removed from the role; sessions no longer expire)"
+          }
+        }
+      }
+    },
+    "/internal/v1/wallet/payments": {
+      "get": {
+        "tags": [
+          "Internal (engine)"
+        ],
+        "summary": "The Mind's recent payments",
+        "description": "Same receipts as `GET /v1/minds/{mindId}/wallet/payments`. Loopback only.",
+        "security": [
+          {
+            "engineKey": [],
+            "walletToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ payments }`"
+          },
+          "401": {
+            "description": "`unauthorized` (engine key) | `invalid_wallet_token` | `wallet_token_expired`"
+          },
+          "404": {
+            "description": "`not_found` (not from loopback, or the Mind is gone) | `no_wallet`"
+          },
+          "409": {
+            "description": "`session_revoked` (the Mind's key was removed from the role; sessions no longer expire)"
+          }
+        }
+      }
+    },
+    "/internal/v1/wallet/x402_fetch": {
+      "post": {
+        "tags": [
+          "Internal (engine)"
+        ],
+        "summary": "Fetch one HTTPS URL and pay its x402 price from the wallet",
+        "description": "Asks first without paying; on a 402 it reads the price for this chain and pays only if it is at most `maxAmount`. Public HTTPS hosts only. Loopback only.",
+        "security": [
+          {
+            "engineKey": [],
+            "walletToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "https URL"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "POST"
+                    ],
+                    "default": "GET"
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "At most 20,000 characters"
+                  },
+                  "maxAmount": {
+                    "type": "string",
+                    "description": "Decimal string, e.g. \"1.50\""
+                  }
+                },
+                "required": [
+                  "url",
+                  "maxAmount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ paid, status, price?: { amount, token, payTo }, paymentId?, txHash?, explorer?, reason?: \"no_payment_option_on_this_chain\" | \"over_max_amount\" | \"payment_failed\", contentType?, body? }`. `400 invalid_url | https_only | unresolvable_host | private_host`; `503 seller_unreachable`"
+          },
+          "400": {
+            "description": "`invalid_body` and the route's own codes"
+          },
+          "401": {
+            "description": "`unauthorized` (engine key) | `invalid_wallet_token` | `wallet_token_expired`"
+          },
+          "404": {
+            "description": "`not_found` (not from loopback, or the Mind is gone) | `no_wallet`"
+          },
+          "409": {
+            "description": "`session_revoked` (the Mind's key was removed from the role; sessions no longer expire)"
+          }
+        }
+      }
+    },
+    "/internal/v1/wallet/fx_quote": {
+      "post": {
+        "tags": [
+          "Internal (engine)"
+        ],
+        "summary": "Quote a USDC/EURC swap on Uniswap v3",
+        "description": "QuoterV2 on the Base Sepolia USDC/EURC 0.05% pool. Moves nothing. Loopback only.",
+        "security": [
+          {
+            "engineKey": [],
+            "walletToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sell": {
+                    "type": "string",
+                    "description": "Token symbol, e.g. USDC"
+                  },
+                  "buy": {
+                    "type": "string",
+                    "description": "Token symbol, e.g. EURC"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Decimal string, e.g. \"1.50\""
+                  }
+                },
+                "required": [
+                  "sell",
+                  "buy",
+                  "amount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ status: \"quoted\", sell: { token, amount }, buy: { token, amount }, fee, source: \"Uniswap v3\", chain, canSwap }` or `{ status: \"no_quote\", reason }`. `400 unknown_token`"
+          },
+          "400": {
+            "description": "`invalid_body` and the route's own codes"
+          },
+          "401": {
+            "description": "`unauthorized` (engine key) | `invalid_wallet_token` | `wallet_token_expired`"
+          },
+          "404": {
+            "description": "`not_found` (not from loopback, or the Mind is gone) | `no_wallet`"
+          },
+          "409": {
+            "description": "`session_revoked` (the Mind's key was removed from the role; sessions no longer expire)"
+          }
+        }
+      }
+    },
+    "/internal/v1/wallet/fx_swap": {
+      "post": {
+        "tags": [
+          "Internal (engine)"
+        ],
+        "summary": "Swap USDC/EURC on Uniswap v3 from the governed account",
+        "description": "ERC-20 approve plus SwapRouter02 exactInputSingle through the Mind's role, optionally to a recipient (pay a European supplier in EURC). Loopback only.",
+        "security": [
+          {
+            "engineKey": [],
+            "walletToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sell": {
+                    "type": "string",
+                    "description": "Token symbol, e.g. USDC"
+                  },
+                  "buy": {
+                    "type": "string",
+                    "description": "Token symbol, e.g. EURC"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Decimal string, e.g. \"1.50\""
+                  }
+                },
+                "required": [
+                  "sell",
+                  "buy",
+                  "amount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ status: \"swapped\", via, paymentId, sell, buy, minimum, recipient, txHash, explorer }`, `{ status: \"no_quote\", reason }`, or a refusal `{ status: \"limit_exceeded\" | \"not_allowed\" | \"failed\", message, paymentId }`. Counts against the daily cap and is stored as a payment; over the review threshold it is refused (only transfers can wait for review)"
+          },
+          "400": {
+            "description": "`invalid_body` and the route's own codes"
+          },
+          "401": {
+            "description": "`unauthorized` (engine key) | `invalid_wallet_token` | `wallet_token_expired`"
+          },
+          "404": {
+            "description": "`not_found` (not from loopback, or the Mind is gone) | `no_wallet`"
+          },
+          "409": {
+            "description": "`session_revoked` (the Mind's key was removed from the role; sessions no longer expire)"
+          }
+        }
+      }
+    },
+    "/internal/v1/wallet/bridge_quote": {
+      "post": {
+        "tags": [
+          "Internal (engine)"
+        ],
+        "summary": "Quote moving a stablecoin to another chain (LI.FI)",
+        "description": "Base Sepolia has no bridge contract, so the price is read from Base mainnet (`canSend: false`). Loopback only.",
+        "security": [
+          {
+            "engineKey": [],
+            "walletToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "default": "USDC"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Decimal string, e.g. \"1.50\""
+                  },
+                  "toChain": {
+                    "type": "string",
+                    "description": "Name (ethereum, base, arbitrum, optimism, polygon, bnb, avalanche, gnosis, linea, scroll) or chain id"
+                  },
+                  "toToken": {
+                    "type": "string"
+                  },
+                  "recipient": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "toChain"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ status: \"quoted\", from, to: { chainId, token, amount, minAmount, recipient }, via, seconds, feesUsd, canSend, note? }` or `{ status: \"no_quote\", reason }`. `400 unknown_token | unknown_chain`; `409 bridge_not_on_this_chain`; `503 bridge_unreachable`"
+          },
+          "400": {
+            "description": "`invalid_body` and the route's own codes"
+          },
+          "401": {
+            "description": "`unauthorized` (engine key) | `invalid_wallet_token` | `wallet_token_expired`"
+          },
+          "404": {
+            "description": "`not_found` (not from loopback, or the Mind is gone) | `no_wallet`"
+          },
+          "409": {
+            "description": "`session_revoked` (the Mind's key was removed from the role; sessions no longer expire)"
+          }
+        }
+      }
+    },
+    "/internal/v1/wallet/bridge_send": {
+      "post": {
+        "tags": [
+          "Internal (engine)"
+        ],
+        "summary": "Send a stablecoin to another chain through LI.FI",
+        "description": "Quote only for now: the LI.FI contract is not on the governed account's whitelist, so this answers `409 bridge_not_on_this_chain`. Loopback only.",
+        "security": [
+          {
+            "engineKey": [],
+            "walletToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "default": "USDC"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Decimal string, e.g. \"1.50\""
+                  },
+                  "toChain": {
+                    "type": "string",
+                    "description": "Name (ethereum, base, arbitrum, optimism, polygon, bnb, avalanche, gnosis, linea, scroll) or chain id"
+                  },
+                  "toToken": {
+                    "type": "string"
+                  },
+                  "recipient": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "toChain"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ status: \"sent\", \u2026quote, paymentId, txHash, explorer, track }`, `{ status: \"not_allowed\", message }` (route through a contract other than the chain's LI.FI contract), or a refusal `{ status: \"limit_exceeded\" | \"not_allowed\" | \"failed\", message, paymentId }`. Counts against the daily cap and is stored as a payment. `409 bridge_not_on_this_chain` (Base Sepolia today)"
+          },
+          "400": {
+            "description": "`invalid_body` and the route's own codes"
+          },
+          "401": {
+            "description": "`unauthorized` (engine key) | `invalid_wallet_token` | `wallet_token_expired`"
+          },
+          "404": {
+            "description": "`not_found` (not from loopback, or the Mind is gone) | `no_wallet`"
+          },
+          "409": {
+            "description": "`session_revoked` (the Mind's key was removed from the role; sessions no longer expire)"
+          }
+        }
+      }
+    },
+    "/internal/v1/wallet/topup_credits": {
+      "post": {
+        "tags": [
+          "Internal (engine)"
+        ],
+        "summary": "Top up the owner's credits from the Mind's wallet",
+        "description": "ERC-20 approve plus `Credits.deposit(token, amount, owner)` from the governed account through the Mind's role. Loopback only.",
+        "security": [
+          {
+            "engineKey": [],
+            "walletToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "description": "Decimal string, e.g. \"1.50\""
+                  },
+                  "token": {
+                    "type": "string",
+                    "description": "USDC",
+                    "default": "USDC"
+                  }
+                },
+                "required": [
+                  "amount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ status: \"topped_up\", amount, token, account, paymentId, txHash, explorer }` or a refusal `{ status: \"limit_exceeded\" | \"not_allowed\" | \"failed\", message, paymentId }`. Counts against the daily cap and is stored as a payment (counterparty: the Credits contract), so it shows in the payment history and CSV; over the review threshold it is refused. `400 token_not_accepted_for_credits`; `403 demo_not_allowed`; `503 credits_not_deployed`"
+          },
+          "400": {
+            "description": "`invalid_body` and the route's own codes"
+          },
+          "401": {
+            "description": "`unauthorized` (engine key) | `invalid_wallet_token` | `wallet_token_expired`"
+          },
+          "404": {
+            "description": "`not_found` (not from loopback, or the Mind is gone) | `no_wallet`"
+          },
+          "409": {
+            "description": "`session_revoked` (the Mind's key was removed from the role; sessions no longer expire)"
+          }
+        }
+      }
+    },
+    "/v1/x402/fx-quote": {
+      "post": {
+        "tags": [
+          "Paid API (x402)"
+        ],
+        "summary": "A Uniswap USDC/EURC quote, paid per request over x402",
+        "description": "Sells a Uniswap v3 quote (QuoterV2, Base Sepolia USDC/EURC 0.05% pool), paid in USDC over x402 (facilitator https://x402.org/facilitator, network eip155:84532). Public, for other agents. An optional `x-agent-ens` header names the calling agent. Being rewritten for the Bloxchain governed account (Dec 2026); exact fields follow apps/be/src/server.ts.",
+        "parameters": [
+          {
+            "name": "x-agent-ens",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ENS name of the calling agent, e.g. payments.alice.hellopie.eth"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sell": {
+                    "type": "string",
+                    "description": "USDC or EURC"
+                  },
+                  "buy": {
+                    "type": "string",
+                    "description": "EURC or USDC"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Decimal amount of `sell`"
+                  }
+                },
+                "required": [
+                  "sell",
+                  "buy",
+                  "amount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ status: \"quoted\", sell, buy, amountIn, amountOut, fee, payment }`"
+          },
+          "402": {
+            "description": "Payment required: the x402 payment requirements (price in USDC, payTo, network)"
+          },
+          "502": {
+            "description": "`no_quote` (nothing charged)"
+          },
+          "503": {
+            "description": "`x402_not_configured`"
+          }
+        }
+      }
+    }
+  }
+}
