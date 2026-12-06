@@ -54,8 +54,8 @@ Known limits: scheduled Autopilot runs do not count toward the daily total for a
 Two refusals anyone can see without an account. The first prints `401` (no session), the second `403` (a request from another origin):
 
 ```sh
-curl -s -o /dev/null -w '%{http_code}\n' http://api-hellopie.43-159-63-76.sslip.io/v1/minds
-curl -s -o /dev/null -w '%{http_code}\n' -X POST http://api-hellopie.43-159-63-76.sslip.io/v1/auth/demo -H 'content-type: application/json' -H 'origin: https://evil.example' -d '{}'
+curl -s -o /dev/null -w '%{http_code}\n' https://api.hellopie.xyz/v1/minds
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://api.hellopie.xyz/v1/auth/demo -H 'content-type: application/json' -H 'origin: https://evil.example' -d '{}'
 ```
 
 The layers that protect payments (approval, the governed account's on-chain allowlist, the backend's daily cap, review before settle) are on [Wallet and approvals](/wallet-and-approvals); what is stored and who can see it is on [Privacy](/privacy); the limit answers are on [Errors](/errors).
