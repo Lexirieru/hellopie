@@ -192,7 +192,7 @@ function HeroCopy() {
               A Mind that can&apos;t spend more than you allow.
             </h1>
             <p className="max-w-[400px] text-[16px] leading-[1.5] text-[#2E3A46] max-lg:mx-auto">
-              An AI helper that pays from an account you own on Base. It can only call the contracts you allow, and it can&apos;t change that.
+              An AI helper that pays for you from an account you own. You decide what it may do and how much, and it can&apos;t change your limits.
             </p>
             {/* Buttons and the app row share one width, so both edges line up. */}
           <div className="mt-1 flex w-full flex-col gap-4 lg:w-fit">
